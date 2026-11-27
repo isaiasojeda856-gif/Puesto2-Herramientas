@@ -610,11 +610,11 @@
 
     <!-- Contenido Principal -->
     <div class="main-content" id="mainContent">
-        
+
         <!-- VISTA 1: MENÚ PRINCIPAL -->
         <div id="view-categorias" class="view active">
             <div class="menu-card" onclick="switchTab('reportes')">
-                <div class="menu-icon icon-report">🚨</div>
+                <div class="menu-icon icon-report">📝</div>
                 <div class="menu-info">
                     <h3>Generador de Reportes</h3>
                     <p>Informe de novedad e incidencias con asistencia de IA</p>
@@ -641,7 +641,7 @@
         <!-- VISTA: GENERADOR DE REPORTES -->
         <div id="view-reportes" class="view">
             <h2 class="section-title">INFORME DE NOVEDAD</h2>
-            
+
             <div class="row-inputs">
                 <div class="form-group">
                     <label>Manzana</label>
@@ -661,20 +661,20 @@
             <div class="form-group">
                 <label>Detalle o Nota Rápida (Escribe tus notas informales...)</label>
                 <textarea id="repDetalle" rows="3" placeholder="Ej: perro suelto mordiendo tachos, asustando vecinos..."></textarea>
-                
+
                 <div class="ai-buttons-container">
                     <button type="button" class="btn-ai-offline" onclick="redactarConIAOffline()">
-                        <span>✨</span> IA Local (Sin Internet)
+                        <span>⚡</span> IA Local (Sin Internet)
                     </button>
                     <button type="button" class="btn-ai-online" onclick="redactarConIAOnline()">
-                        <span>🤖</span> IA Online (Con Internet)
+                        <span>✨</span> IA Online (Con Internet)
                     </button>
                 </div>
             </div>
 
             <div class="form-group">
                 <label>&iquest;Hubo personas involucradas / identificadas?</label>
-                <span style="font-size: 0.75rem; color: #d63031; display: block; margin-bottom: 5px;">🔸 Al seleccionar "Sí", se habilitarán los campos obligatorios.</span>
+                <span style="font-size: 0.75rem; color: #d63031; display: block; margin-bottom: 5px;">⚠️ Al seleccionar "Sí", se habilitarán los campos obligatorios.</span>
                 <select id="repPersonaCheck" onchange="toggleSeccionPersonas()">
                     <option value="no">No / No aplica</option>
                     <option value="si">Sí, identificadas</option>
@@ -711,8 +711,8 @@
             <button class="btn-action" onclick="mostrarVistaPreviaReporte()">Generar Vista Previa del Mensaje</button>
 
             <div id="panel-vista-previa" style="display: none; background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; margin-top: 15px; margin-bottom: 30px;">
-                <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--header-bg);">📋 Vista Previa del Mensaje (Listo para WhatsApp):</h3>
-                
+                <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--header-bg);">👀 Vista Previa del Mensaje (Listo para WhatsApp):</h3>
+
                 <div class="form-group">
                     <textarea id="textoPreviewSalida" rows="6" readonly style="font-family: monospace; font-size: 0.85rem; background-color: var(--card-bg);"></textarea>
                 </div>
@@ -727,9 +727,9 @@
         <div id="view-herramientas" class="view">
             <div id="tools-menu">
                 <h2 class="section-title">Herramientas Operativas</h2>
-                
+
                 <div class="menu-card" onclick="openQrScannerForm()">
-                    <div class="menu-icon icon-qr">📱</div>
+                    <div class="menu-icon icon-qr">📷</div>
                     <div class="menu-info">
                         <h3>ESCANEAR QR DE RECORRIDO</h3>
                         <p>Lectura de puntos QR (1-24) con verificación PIN</p>
@@ -745,7 +745,7 @@
                 </div>
 
                 <div class="menu-card" onclick="openRondinForm()">
-                    <div class="menu-icon icon-tools">🚴</div>
+                    <div class="menu-icon icon-tools">🏍️</div>
                     <div class="menu-info">
                         <h3>RONDÍN INGRESO/SALIDA</h3>
                         <p>Formulario de control de moto y elementos de trabajo</p>
@@ -753,7 +753,7 @@
                 </div>
 
                 <div class="menu-card" onclick="openGuardiaForm()">
-                    <div class="menu-icon icon-report">👨‍💻</div>
+                    <div class="menu-icon icon-report">👮‍♂️</div>
                     <div class="menu-info">
                         <h3>PARTE DEL PORTERO (GUARDIAS)</h3>
                         <p>Control de turnos, ingresos, moto y elementos de cabina</p>
@@ -771,11 +771,11 @@
 
             <!-- APARTADO NUEVO 1: ESCANEAR QR DE RECORRIDO -->
             <div id="form-qr-scanner" style="display: none;">
-                <h2 class="section-title">📱 Escáner QR de Recorrido</h2>
+                <h2 class="section-title">📷 Escáner QR de Recorrido</h2>
 
                 <!-- Bloqueo si no viene de la APK -->
                 <div id="qr-apk-blocked" class="profile-card" style="display: none; border-color: #d63031; text-align: center;">
-                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🔒</div>
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🚫</div>
                     <h3 style="color: #d63031; margin-bottom: 8px;">Acceso Restringido</h3>
                     <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.4;">
                         Este módulo solo funciona dentro de la <b>APK oficial de Puesto 2</b>. No está permitido escanear o registrar puntos desde navegadores externos.
@@ -803,17 +803,35 @@
                 <!-- Paso 2: Lector de Cámara + Encuesta de 2 Fases -->
                 <div id="qr-scanner-workspace" style="display: none;">
                     <div class="profile-card" style="padding: 15px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                             <span style="font-size: 0.85rem; font-weight: bold; color: #00b894;">✅ APK + PIN Verificados</span>
-                            <button type="button" onclick="reiniciarCamaraQr()" style="background: none; border: 1px solid var(--header-bg); color: var(--header-bg); padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
-                                📷 Activar Cámara
-                            </button>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" onclick="reiniciarCamaraQr()" style="background: none; border: 1px solid var(--header-bg); color: var(--header-bg); padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+                                    🔄 Activar Cámara
+                                </button>
+                                <button type="button" onclick="forzarAperturaCamaraQr()" style="background: #0084d1; border: none; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+                                    📸 Forzar Cámara
+                                </button>
+                            </div>
                         </div>
 
-                        <div id="qr-reader" style="width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); background: #000;"></div>
+                        <div id="qr-reader" style="width: 100%; min-height: 200px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); background: #000;"></div>
                         <p id="qr-reader-status" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 8px;">
                             Apunta la cámara al código QR del lote...
                         </p>
+
+                        <!-- Respaldo manual rápido si el WebView bloquea la vista de video -->
+                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+                            <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 6px;">
+                                ⌨️ Respaldo manual (si la cámara no abre, escribe o pega la clave del QR):
+                            </label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="qrManualInput" placeholder="Ej: m82_l87_qr" style="flex: 1; padding: 9px 10px; border: 1px solid var(--border-color); background-color: var(--input-bg); color: var(--text-color); border-radius: 8px; font-size: 0.9rem;">
+                                <button type="button" onclick="cargarQrManual()" style="background-color: var(--header-bg); color: #fff; border: none; border-radius: 8px; padding: 0 14px; font-weight: bold; cursor: pointer;">
+                                    Cargar
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Tarjeta de Punto Detectado + Encuesta de 2 Fases -->
@@ -831,32 +849,32 @@
 
                         <!-- FASE 1 DE LA ENCUESTA -->
                         <div class="form-group">
-                            <label>🔘 Fase 1 &bull; Estado del Recorrido:</label>
+                            <label>Fase 1 &bull; Estado del Recorrido:</label>
                             <div class="qr-choice-grid">
-                                <button type="button" class="qr-choice-btn" id="btn-fase1-Inicio recorrido" onclick="seleccionarFase1('Inicio recorrido')">🟢 Inicio recorrido</button>
-                                <button type="button" class="qr-choice-btn" id="btn-fase1-Continúo con el recorrido" onclick="seleccionarFase1('Continúo con el recorrido')">🔵 Continúo con el recorrido</button>
-                                <button type="button" class="qr-choice-btn" id="btn-fase1-Finalizo el recorrido" onclick="seleccionarFase1('Finalizo el recorrido')">🏁 Finalizo el recorrido</button>
+                                <button type="button" class="qr-choice-btn" id="btn-fase1-Inicia" onclick="seleccionarFase1('Inicia')">🟢 Inicia</button>
+                                <button type="button" class="qr-choice-btn" id="btn-fase1-Continúa" onclick="seleccionarFase1('Continúa')">🔵 Continúa</button>
+                                <button type="button" class="qr-choice-btn" id="btn-fase1-Finaliza" onclick="seleccionarFase1('Finaliza')">🏁 Finaliza</button>
                             </div>
                         </div>
 
                         <!-- FASE 2 DE LA ENCUESTA -->
                         <div id="qr-fase2-container" style="display: none; margin-top: 15px;">
                             <div class="form-group">
-                                <label>🔸 Fase 2 &bull; Reporte de Novedades:</label>
+                                <label>Fase 2 &bull; Reporte de Novedades:</label>
                                 <div class="qr-choice-grid-2">
                                     <button type="button" class="qr-choice-btn" id="btn-fase2-sin" onclick="seleccionarFase2('sin_novedades')">✅ Sin novedades</button>
-                                    <button type="button" class="qr-choice-btn" id="btn-fase2-con" onclick="seleccionarFase2('novedades')">🔸 Novedades</button>
+                                    <button type="button" class="qr-choice-btn" id="btn-fase2-con" onclick="seleccionarFase2('novedades')">🚨 Novedades</button>
                                 </div>
                             </div>
 
                             <!-- Cuadro de texto solo si elige "Novedades" -->
                             <div id="qr-novedades-box" class="form-group" style="display: none;">
-                                <label>🔸 Explica las novedades detectadas:</label>
+                                <label>Explica las novedades detectadas:</label>
                                 <textarea id="qrNovedadesTexto" rows="3" placeholder="Detalla aquí lo observado en este punto..."></textarea>
                             </div>
 
                             <button type="button" class="btn-action" id="btnEnviarMarcajeQr" style="display: none; background-color: #25D366; margin-bottom: 5px;" onclick="registrarYEnviarMarcajeQr()">
-                                ✅ Confirmar y Enviar Mensaje
+                                📲 Confirmar y Enviar Mensaje
                             </button>
                         </div>
                     </div>
@@ -869,7 +887,7 @@
 
                 <!-- Bloqueo si no viene de la APK -->
                 <div id="ruta-apk-blocked" class="profile-card" style="display: none; border-color: #d63031; text-align: center;">
-                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🔒</div>
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🚫</div>
                     <h3 style="color: #d63031; margin-bottom: 8px;">Acceso Restringido</h3>
                     <p style="font-size: 0.9rem; color: var(--text-muted);">
                         Solo puedes consultar el recorrido desde la <b>APK oficial de Puesto 2</b>.
@@ -914,7 +932,7 @@
             <!-- Formulario del Rondín -->
             <div id="form-rondin" style="display: none;">
                 <h2 class="section-title">Control de Rondín (Soles del Oeste)</h2>
-                
+
                 <div class="form-group">
                     <label>Tipo de Reporte:</label>
                     <select id="rondinTipoRegistro">
@@ -938,47 +956,47 @@
                     <input type="text" id="rondinClima" placeholder="Ej: Soleado">
                 </div>
 
-                <div class="sub-section-title">✨ CONTROL DE LA MOTO:</div>
+                <div class="sub-section-title">🏍️ CONTROL DE LA MOTO:</div>
 
                 <div class="form-group">
-                    <label>🔸 Llave:</label>
+                    <label>🔑 Llave:</label>
                     <input type="text" id="rondinLlave" value="Si">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Nivel de aceite:</label>
+                    <label>🛢️ Nivel de aceite:</label>
                     <input type="text" id="rondinAceite" value="Completo">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Nivel de Combustible de la moto:</label>
+                    <label>⛽ Nivel de Combustible de la moto:</label>
                     <input type="text" id="rondinCombustibleMoto" value="Completo">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Bidón:</label>
+                    <label>Bidón:</label>
                     <input type="text" id="rondinBidon" value="Medio">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 BALIZA AZUL:</label>
+                    <label>🚨 BALIZA AZUL:</label>
                     <input type="text" id="rondinBaliza" value="Si">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Casco:</label>
+                    <label>🪖 Casco:</label>
                     <input type="text" id="rondinCasco" value="Si">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Estado General:</label>
+                    <label>📋 Estado General:</label>
                     <input type="text" id="rondinEstadoGeneral" value="Sin novedades">
                 </div>
 
-                <div class="sub-section-title">✨ CONTROL DE ELEMENTOS DE TRABAJO:</div>
+                <div class="sub-section-title">🧰 CONTROL DE ELEMENTOS DE TRABAJO:</div>
 
                 <div class="form-group">
-                    <label>🔸 Linterna (Estado):</label>
+                    <label>🔦 Linterna (Estado):</label>
                     <input type="text" id="rondinLinterna" value="En funcionamiento">
                 </div>
 
@@ -988,7 +1006,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Handy (Estado):</label>
+                    <label>📻 Handy (Estado):</label>
                     <input type="text" id="rondinHandy" value="En funcionamiento">
                 </div>
 
@@ -1008,7 +1026,7 @@
             <!-- Formulario del Parte del Guardia -->
             <div id="form-guardia" style="display: none;">
                 <h2 class="section-title">Parte del Portero (Guardias)</h2>
-                
+
                 <div style="background-color: rgba(74, 144, 226, 0.12); border: 1px solid var(--header-bg); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
                     <p style="font-size: 0.85rem; color: var(--text-color); line-height: 1.4;">
                         💡 <b>Aviso de Memoria:</b> Si seleccionas <i>"No"</i> en novedades, el sistema guardará y mantendrá tus datos anteriores de equipos. El campo <b>Responsable</b> es libre y editable.
@@ -1028,54 +1046,54 @@
                 <div class="sub-section-title">FLUJO DE ACCESOS</div>
 
                 <div class="form-group">
-                    <label>🔘 Ingreso de personas:</label>
+                    <label>🚶 Ingreso de personas:</label>
                     <input type="text" id="gIngresoPers" placeholder="4">
                 </div>
 
                 <div class="form-group">
-                    <label>🔘 Salida de Personas:</label>
+                    <label>🚶‍♂️ Salida de Personas:</label>
                     <input type="text" id="gSalidaPers" placeholder="7">
                 </div>
 
                 <div class="form-group">
-                    <label>🔘 Ingreso de vehículos:</label>
+                    <label>🚗 Ingreso de vehículos:</label>
                     <input type="text" id="gIngresoVeh" placeholder="101">
                 </div>
 
                 <div class="form-group">
-                    <label>🔘 Salida de vehículos:</label>
+                    <label>🚙 Salida de vehículos:</label>
                     <input type="text" id="gSalidaVeh" placeholder="128">
                 </div>
 
                 <div class="sub-section-title">COMBUSTIBLE Y BATERÍAS</div>
 
                 <div class="form-group">
-                    <label>🔸 Nivel de Combustible (Moto):</label>
+                    <label>Nivel de Combustible (Moto):</label>
                     <input type="text" id="gMotoCombustible" value="Completo">
                 </div>
 
                 <div class="form-group">
-                    <label>🔸 Nivel de Combustible (Bidón):</label>
+                    <label>Nivel de Combustible (Bidón):</label>
                     <input type="text" id="gMotoBidon" value="2,5 lts">
                 </div>
 
                 <div class="form-group">
-                    <label>🔋 Batería Linterna Puesto (Guardia):</label>
+                    <label>🔦 Batería Linterna Puesto (Guardia):</label>
                     <input type="text" id="gLinterna1" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>🔋 Batería Linterna Rondín:</label>
+                    <label>🔦 Batería Linterna Rondín:</label>
                     <input type="text" id="gLinterna2" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>🔋 Batería Handy Puesto (Guardia):</label>
+                    <label>📻 Batería Handy Puesto (Guardia):</label>
                     <input type="text" id="gHandy1" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>🔋 Batería Handy Rondín:</label>
+                    <label>📻 Batería Handy Rondín:</label>
                     <input type="text" id="gHandy2" value="Completa">
                 </div>
 
@@ -1089,73 +1107,73 @@
 
                 <div id="seccion-novedades-guardia" style="display: none; background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-top: 10px;">
                     <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--header-bg);">Detalle Extra de Equipos e Instalaciones:</h4>
-                    
+
                     <div class="form-group">
-                        <label>🔘 Observación General:</label>
+                        <label>Observación General:</label>
                         <textarea id="gObservacion" rows="2">En orden y funcionando</textarea>
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Llave de la Moto:</label>
+                        <label>Llave de la Moto:</label>
                         <input type="text" id="gMotoLlave" value="si">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Nivel de Aceite Moto:</label>
+                        <label>Nivel de Aceite Moto:</label>
                         <input type="text" id="gMotoAceite" value="Completo">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Baliza Azul y Casco:</label>
+                        <label>Baliza Azul y Casco:</label>
                         <input type="text" id="gMotoBaliza" value="si">
                         <input type="text" id="gMotoCasco" value="si" style="margin-top:5px;">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Estado General de la Moto:</label>
+                        <label>Estado General de la Moto:</label>
                         <input type="text" id="gMotoEstado" value="En funcionamiento">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Linternas Cantidad / Estado General:</label>
+                        <label>Linternas Cantidad / Estado General:</label>
                         <input type="text" id="gLinternaCant" value="2">
                         <input type="text" id="gEstadoLinternas" value="Ambas en funcionamiento" style="margin-top:5px;">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Handys Cantidad / Estado General:</label>
+                        <label>Handys Cantidad / Estado General:</label>
                         <input type="text" id="gHandyCant" value="2">
                         <input type="text" id="gEstadoHandys" value="Ambos en funcionamiento" style="margin-top:5px;">
                     </div>
 
                     <div class="form-group">
-                        <label>✨ Limpieza y Estado Cabina:</label>
+                        <label>Limpieza y Estado Cabina:</label>
                         <input type="text" id="gCabinaLimpieza" value="Cabina limpia y en orden">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Caloventor:</label>
+                        <label>Caloventor:</label>
                         <input type="text" id="gCaloventor" value="En funcionamiento">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Monitores / Cámaras:</label>
+                        <label>Monitores / Cámaras:</label>
                         <input type="text" id="gMonitores" value="Sin novedades">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Pava Eléctrica:</label>
+                        <label>Pava Eléctrica:</label>
                         <input type="text" id="gPava" value="En funcionamiento y sin problemas">
                     </div>
 
                     <div class="form-group">
-                        <label>🔸 Baterías:</label>
+                        <label>Baterías:</label>
                         <input type="text" id="gBaterias" value="2 colocadas - sin conexión">
                     </div>
                 </div>
 
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>🔘 Portero Entrante y Responsable (Editable):</label>
+                    <label>Portero Entrante y Responsable (Editable):</label>
                     <input type="text" id="gResponsable" placeholder="Ej: Tobías biasucci">
                 </div>
 
@@ -1168,13 +1186,13 @@
 
                 <div class="profile-card" style="padding: 15px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <label style="font-size: 0.9rem; font-weight: bold; margin: 0;">🔐 Sesión Protegida (Solo tus francos):</label>
-                        <span style="font-size: 0.72rem; color: #00b894; font-weight: bold;">✅ DNI Verificado</span>
+                        <label style="font-size: 0.9rem; font-weight: bold; margin: 0;">🔒 Sesión Protegida (Solo tus francos):</label>
+                        <span style="font-size: 0.72rem; color: #00b894; font-weight: bold;">DNI Verificado</span>
                     </div>
                     <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
                         Por seguridad, solo puedes marcar o quitar los francos correspondientes a tu perfil iniciado.
                     </p>
-                    
+
                     <div id="listaGuardiasFrancos" style="display: flex; flex-wrap: wrap; gap: 6px;">
                     </div>
                 </div>
@@ -1217,9 +1235,9 @@
                 <div class="profile-card" style="padding: 15px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <h3 style="font-size: 0.95rem; color: var(--header-bg); margin: 0;">Planilla Oficial (Formato Directiva)</h3>
-                        <span style="font-size: 0.72rem; color: var(--text-muted);">👆 Toca tu fila para cambiar tu turno</span>
+                        <span style="font-size: 0.72rem; color: var(--text-muted);">✏️ Toca tu fila para cambiar tu turno</span>
                     </div>
-                    
+
                     <div style="overflow-x: auto;">
                         <table class="francos-table">
                             <thead>
@@ -1239,7 +1257,7 @@
                     </div>
 
                     <button class="btn-action" style="background-color: #6c5ce7; margin-top: 15px; margin-bottom: 8px;" onclick="abrirModalVistaPreviaPlanilla()">
-                        👁️ Ver Formato Texto (Directiva)
+                        📄 Ver Formato Texto (Directiva)
                     </button>
 
                     <div class="row-inputs" style="margin-top: 5px; margin-bottom: 5px;">
@@ -1265,7 +1283,7 @@
                     <h3 style="font-size: 1.05rem; color: var(--header-bg);">🕒 Modificar Tu Turno / Horario</h3>
                     <button onclick="cerrarModalTurno()" style="background:none; border:none; font-size: 1.3rem; cursor:pointer; color:var(--text-color);">&times;</button>
                 </div>
-                
+
                 <div class="form-group">
                     <label>Guardia:</label>
                     <input type="text" id="modalGuardiaNombre" readonly style="background-color: var(--border-color); font-weight: bold;">
@@ -1303,7 +1321,7 @@
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Formato exacto listo para enviar o copiar:</p>
                 <textarea id="textoPlanillaMovil" rows="10" readonly style="width: 100%; font-family: monospace; font-size: 0.82rem; background-color: var(--input-bg); color: var(--text-color); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);"></textarea>
-                
+
                 <div style="display: flex; gap: 10px; margin-top: 12px;">
                     <button class="btn-action" style="background-color: #0084d1; margin: 0; flex: 1;" onclick="copiarPlanillaAlPortapapeles()">
                         📋 Copiar Texto
@@ -1318,10 +1336,10 @@
         <!-- VISTA 3: PERFIL / YO -->
         <div id="view-perfil" class="view">
             <h2 class="section-title">Mi Perfil (Guardia)</h2>
-            
+
             <div class="profile-card">
                 <div class="profile-header">
-                    <div class="profile-avatar">👮‍♂️</div>
+                    <div class="profile-avatar">👮</div>
                     <div class="profile-info">
                         <h3 id="perfilNombreVisual">Guardia del Puesto 2</h3>
                         <p>Soles del Oeste &bull; Sesión Activa</p>
@@ -1351,7 +1369,7 @@
             <div class="profile-card">
                 <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--header-bg);">Fichaje y Control de Relevo</h3>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Al iniciar tu jornada, el sistema cierra y contabiliza automáticamente el turno del compañero saliente.</p>
-                
+
                 <div id="bannerPuestoActivo" style="background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.85rem;">
                     🛡️ <b>Puesto 2:</b> <span id="textoGuardiaEnPuesto">Sin guardia fichada actualmente</span>
                 </div>
@@ -1365,7 +1383,7 @@
 
                 <div id="panel-relevo-desplegable" style="display: none; background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-top: 10px;">
                     <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--header-bg);">Datos del Relevo para WhatsApp:</h4>
-                    
+
                     <div class="form-group">
                         <label>Compañero al que Relevas (Obligatorio):</label>
                         <input type="text" id="relevoCompanero" placeholder="Ej: Tobias biasucci">
@@ -1388,7 +1406,7 @@
             <div class="profile-card">
                 <h3 style="font-size: 1rem; margin-bottom: 6px; color: var(--header-bg);">Historial de Horas (<span id="calendarioNombreGuardia">Guardia</span>)</h3>
                 <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Cada guardia acumula sus propias horas cuando finaliza su turno o es relevado.</p>
-                
+
                 <div class="calendar-header">
                     <button class="icon-btn" onclick="cambiarMes(-1)" style="color: var(--text-color);">&#9664;</button>
                     <h4 id="calendarMonthYearTitle" style="font-size: 0.95rem;">Enero 2026</h4>
@@ -1423,7 +1441,7 @@
             <span>Menú</span>
         </button>
         <button class="nav-item" id="nav-btn-herramientas" onclick="switchTab('herramientas')">
-            <span class="icon">🛠️</span>
+            <span class="icon">🧰</span>
             <span>Herramientas</span>
         </button>
         <button class="nav-item" id="nav-btn-perfil" onclick="switchTab('perfil')">
@@ -1490,9 +1508,9 @@
         // CONTROL DE ACCESO APK (WEBINTOAPP) + PIN 4920
         // ==========================================
         const QR_PIN_OFICIAL = "4920";
-        const FASES1_RECORRIDO = ["Inicio recorrido", "Continúo con el recorrido", "Finalizo el recorrido"];
         let qrPinValidado = false;
         let html5QrScannerObj = null;
+        let streamVideoDirecto = null;
         let qrPuntoActual = null;
         let qrFase1Seleccion = "";
         let qrFase2Seleccion = "";
@@ -1567,7 +1585,62 @@
             iniciarCamaraQr();
         }
 
-   let streamVideoDirecto = null;
+        function abrirStreamDirectoEnContenedor(forzado = false) {
+            const statusEl = document.getElementById('qr-reader-status');
+            const readerEl = document.getElementById('qr-reader');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (statusEl) {
+                    statusEl.textContent = "Este WebView no expone getUserMedia (verifica HTTPS o permisos de cámara).";
+                }
+                return Promise.reject(new Error("getUserMedia no disponible"));
+            }
+
+            if (statusEl) {
+                statusEl.textContent = forzado ? "Forzando apertura de cámara..." : "Abriendo cámara directa...";
+            }
+
+            return navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+            })
+            .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }))
+            .then((stream) => {
+                if (streamVideoDirecto) {
+                    streamVideoDirecto.getTracks().forEach(t => t.stop());
+                }
+                streamVideoDirecto = stream;
+
+                const video = document.createElement("video");
+                video.setAttribute("playsinline", "true");
+                video.setAttribute("autoplay", "true");
+                video.muted = true;
+                video.style.width = "100%";
+                video.style.maxHeight = "280px";
+                video.style.objectFit = "cover";
+                video.srcObject = stream;
+
+                if (readerEl) {
+                    readerEl.innerHTML = "";
+                    readerEl.appendChild(video);
+                }
+                video.play().catch(() => {});
+
+                if (statusEl) {
+                    statusEl.textContent = "📸 Cámara activa. Si no lee sola, usa el respaldo manual o escanea y pega la clave.";
+                }
+                return stream;
+            })
+            .catch((err) => {
+                const detalle = err
+                    ? ((err.name || "Error") + (err.message ? ": " + err.message : ""))
+                    : "Sin detalle";
+                if (statusEl) {
+                    statusEl.textContent = "❌ No se pudo abrir la cámara (" + detalle + ").";
+                }
+                throw err;
+            });
+        }
 
         function iniciarCamaraQr() {
             const statusEl = document.getElementById('qr-reader-status');
@@ -1575,66 +1648,19 @@
 
             detenerCamaraQr();
             if (readerEl) readerEl.innerHTML = "";
-            if (statusEl) statusEl.textContent = "Abriendo cámara...";
+            if (statusEl) statusEl.textContent = "Solicitando cámara...";
 
             let resuelto = false;
 
-            const abrirVideoDirecto = () => {
+            const intentarDirecto = () => {
                 if (resuelto) return;
-
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    resuelto = true;
-                    if (statusEl) {
-                        statusEl.textContent = "Este navegador o WebView no admite acceso a cámara (verifica HTTPS).";
-                    }
-                    return;
-                }
-
-                navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: "environment" } },
-                    audio: false
-                })
-                .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }))
-                .then((stream) => {
-                    if (resuelto) {
-                        stream.getTracks().forEach(t => t.stop());
-                        return;
-                    }
-                    resuelto = true;
-                    streamVideoDirecto = stream;
-
-                    const video = document.createElement("video");
-                    video.setAttribute("playsinline", "true");
-                    video.setAttribute("autoplay", "true");
-                    video.muted = true;
-                    video.style.width = "100%";
-                    video.style.maxHeight = "280px";
-                    video.style.objectFit = "cover";
-                    video.srcObject = stream;
-
-                    if (readerEl) {
-                        readerEl.innerHTML = "";
-                        readerEl.appendChild(video);
-                    }
-                    video.play().catch(() => {});
-                    if (statusEl) {
-                        statusEl.textContent = "Cámara activa. Apunta al código QR del punto...";
-                    }
-                })
-                .catch((err) => {
-                    resuelto = true;
-                    const detalle = err
-                        ? ((err.name || "Error") + (err.message ? ": " + err.message : ""))
-                        : "Sin detalle";
-                    if (statusEl) {
-                        statusEl.textContent = "No se pudo abrir la cámara (" + detalle + ").";
-                    }
-                });
+                resuelto = true;
+                abrirStreamDirectoEnContenedor(false).catch(() => {});
             };
 
             const timerFallback = setTimeout(() => {
-                if (!resuelto) abrirVideoDirecto();
-            }, 2500);
+                if (!resuelto) intentarDirecto();
+            }, 2200);
 
             if (typeof Html5Qrcode !== 'undefined' && readerEl) {
                 html5QrScannerObj = new Html5Qrcode("qr-reader");
@@ -1651,16 +1677,23 @@
                     resuelto = true;
                     clearTimeout(timerFallback);
                     if (statusEl) {
-                        statusEl.textContent = "Apunta la cámara al código QR del punto...";
+                        statusEl.textContent = "📷 Apunta la cámara al código QR del punto...";
                     }
                 }).catch(() => {
                     clearTimeout(timerFallback);
-                    abrirVideoDirecto();
+                    intentarDirecto();
                 });
             } else {
                 clearTimeout(timerFallback);
-                abrirVideoDirecto();
+                intentarDirecto();
             }
+        }
+
+        function forzarAperturaCamaraQr() {
+            detenerCamaraQr();
+            const readerEl = document.getElementById('qr-reader');
+            if (readerEl) readerEl.innerHTML = "";
+            abrirStreamDirectoEnContenedor(true).catch(() => {});
         }
 
         function reiniciarCamaraQr() {
@@ -1670,7 +1703,9 @@
 
         function detenerCamaraQr() {
             if (streamVideoDirecto) {
-                streamVideoDirecto.getTracks().forEach(track => track.stop());
+                streamVideoDirecto.getTracks().forEach(track => {
+                    try { track.stop(); } catch (e) {}
+                });
                 streamVideoDirecto = null;
             }
             if (html5QrScannerObj) {
@@ -1681,6 +1716,17 @@
                 } catch (e) {}
                 html5QrScannerObj = null;
             }
+        }
+
+        function cargarQrManual() {
+            const input = document.getElementById('qrManualInput');
+            const valor = input ? input.value.trim() : "";
+            if (!valor) {
+                alert("Ingresa o pega una clave de QR (por ejemplo: m82_l87_qr).");
+                if (input) input.focus();
+                return;
+            }
+            procesarLecturaQr(valor);
         }
 
         function procesarLecturaQr(textoLeido) {
@@ -1701,7 +1747,7 @@
             }
 
             detenerCamaraQr();
-            document.getElementById('qr-reader-status').textContent = "Punto detectado correctamente.";
+            document.getElementById('qr-reader-status').textContent = "✅ Punto detectado correctamente.";
 
             qrPuntoActual = { key: clave, ...punto, fotoUrl: (punto.fotoUrl || "").trim() };
             qrFase1Seleccion = "";
@@ -1719,9 +1765,8 @@
                 fotoEl.style.display = 'none';
                 fotoEl.removeAttribute('src');
             }
-        }
 
-            FASES1_RECORRIDO.forEach(op => {
+            ['Inicia', 'Continúa', 'Finaliza'].forEach(op => {
                 document.getElementById('btn-fase1-' + op).classList.remove('active');
             });
             document.getElementById('btn-fase2-sin').classList.remove('active-ok');
@@ -1737,7 +1782,7 @@
 
         function seleccionarFase1(estado) {
             qrFase1Seleccion = estado;
-            FASES1_RECORRIDO.forEach(op => {
+            ['Inicia', 'Continúa', 'Finaliza'].forEach(op => {
                 const btn = document.getElementById('btn-fase1-' + op);
                 if (op === estado) btn.classList.add('active');
                 else btn.classList.remove('active');
@@ -1766,13 +1811,13 @@
             }
         }
 
-        async function registrarYEnviarMarcajeQr() {
+        function registrarYEnviarMarcajeQr() {
             if (!qrPuntoActual || !qrFase1Seleccion || !qrFase2Seleccion) {
                 alert("Completa las dos fases de la encuesta antes de enviar.");
                 return;
             }
 
-            let detalleNovedad = "Recorrido realizado sin novedades";
+            let detalleNovedad = "Sin novedades";
             if (qrFase2Seleccion === 'novedades') {
                 detalleNovedad = document.getElementById('qrNovedadesTexto').value.trim();
                 if (!detalleNovedad) {
@@ -1791,16 +1836,12 @@
             const hh = String(ahora.getHours()).padStart(2, '0');
             const min = String(ahora.getMinutes()).padStart(2, '0');
             const fechaKey = `${yyyy}-${mm}-${dd}`;
-            const fechaVisible = `${dd}/${mm}/${yyyy}`;
             const horaStr = `${hh}:${min}`;
-            const ubicacionQr = qrPuntoActual.textoUbicacion || qrPuntoActual.key;
-            const fotoUrl = (qrPuntoActual.fotoUrl || "").trim();
 
             const registro = {
                 puntoKey: qrPuntoActual.key,
                 orden: qrPuntoActual.orden || 0,
-                ubicacion: ubicacionQr,
-                fotoUrl: fotoUrl,
+                ubicacion: qrPuntoActual.textoUbicacion || qrPuntoActual.key,
                 estadoRecorrido: qrFase1Seleccion,
                 conNovedades: qrFase2Seleccion === 'novedades',
                 novedadTexto: detalleNovedad,
@@ -1809,42 +1850,20 @@
                 timestamp: ahora.toISOString()
             };
 
-            await db.ref(`puesto2/recorridos_logs/${fechaKey}`).push(registro);
+            db.ref(`puesto2/recorridos_logs/${fechaKey}`).push(registro);
 
-            const lineaNovedad = qrFase2Seleccion === 'novedades'
-                ? `🔸 *Novedades:* ${detalleNovedad}`
-                : `✅ *Novedad:* ${detalleNovedad}`;
-
+            const iconoNov = qrFase2Seleccion === 'novedades' ? "🚨 *NOVEDADES:*" : "✅ *Estado:*";
             const msgWhatsApp =
                 "BARRIO SOLES DEL OESTE\n\n" +
-                "✨ *CONTROL DE RONDÍN - PUESTO 2*\n\n" +
-                `🔘 *Estado del recorrido:* ${qrFase1Seleccion}\n` +
-                `🔘 *Ubicación:* ${ubicacionQr}\n` +
-                `🔘 *Rondín:* ${guardiaNombre}\n` +
-                `🔘 *Fecha:* ${fechaVisible}\n` +
-                `🔘 *Hora:* ${horaStr} hs\n\n` +
-                lineaNovedad;
+                `📍 *CONTROL DE RECORRIDO QR (PUESTO 2)*\n\n` +
+                `📌 *Punto #${registro.orden}:* ${registro.ubicacion}\n` +
+                `🔄 *Recorrido:* ${registro.estadoRecorrido}\n` +
+                `👮 *Guardia:* ${registro.guardia}\n` +
+                `🕒 *Fecha y Hora:* ${dd}/${mm}/${yyyy} - ${horaStr} hs\n\n` +
+                `${iconoNov} ${detalleNovedad}`;
 
             document.getElementById('qr-survey-card').style.display = 'none';
-
-            // Intenta compartir primero la foto de la base de datos y debajo el mensaje
-            if (fotoUrl && navigator.share) {
-                try {
-                    const resp = await fetch(fotoUrl);
-                    const blob = await resp.blob();
-                    const archivo = new File([blob], `${qrPuntoActual.key}.jpg`, { type: blob.type || "image/jpeg" });
-
-                    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-                        await navigator.share({
-                            files: [archivo],
-                            text: msgWhatsApp
-                        });
-                        return;
-                    }
-                } catch (err) {}
-            }
-
-            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msgWhatsApp);
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msgWhatsApp), '_blank');
         }
 
         function openRecorridoViewerForm() {
@@ -1916,7 +1935,7 @@
                             ✅ ${ultimoMarcaje.hora} hs &bull; ${ultimoMarcaje.estadoRecorrido} (${ultimoMarcaje.guardia})
                         </p>
                         <p style="font-size: 0.78rem; color: ${colorNov}; margin-top: 2px;">
-                            ${ultimoMarcaje.conNovedades ? '🔸 ' : '✅ '}${ultimoMarcaje.novedadTexto}
+                            ${ultimoMarcaje.conNovedades ? '🚨 ' : ''}${ultimoMarcaje.novedadTexto}
                         </p>
                     `;
                 }
@@ -2204,7 +2223,7 @@
                 const esMio = g.toUpperCase() === miGuardia.toUpperCase();
                 const chip = document.createElement('div');
                 chip.className = `guardia-chip ${esMio ? 'selected' : ''}`;
-                chip.innerHTML = `<span>${esMio ? '🔓 ' : '🔒 '}${g} (${count}/4)</span>`;
+                chip.innerHTML = `<span>${esMio ? '🟢 ' : '👤 '}${g} (${count}/4)</span>`;
                 listaContainer.appendChild(chip);
             });
 
@@ -2221,7 +2240,7 @@
             const month = fechaFrancos.getMonth();
             const mesesNombres = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
             const nombreMesStr = mesesNombres[month];
-            
+
             document.getElementById('francosMonthYearTitle').innerText = `${nombreMesStr} ${year}`;
             document.getElementById('thTituloMes').innerText = `${nombreMesStr} ${year}`;
 
@@ -2275,7 +2294,7 @@
                 const esMio = g.toUpperCase() === miGuardia.toUpperCase();
                 const turnoTexto = info.turno;
                 const nombreYHorario = `${g} <br><span style="font-size:0.7rem; color:var(--header-bg); font-weight:normal;">${info.horario}</span>`;
-                
+
                 const diasOrdenados = Object.keys(francos)
                     .filter(k => francos[k].toLowerCase() === g.toLowerCase())
                     .sort()
@@ -2320,7 +2339,7 @@
                 const info = configGuardias[g] || { turno: "mañana", horario: "07HS A 15HS" };
                 const lineaTurno = info.turno.padEnd(12, ' ');
                 const lineaNombreHorario = `${g} (${info.horario})`.padEnd(25, ' ');
-                
+
                 const diasOrdenados = Object.keys(francos)
                     .filter(k => francos[k].toLowerCase() === g.toLowerCase())
                     .sort()
@@ -2358,7 +2377,7 @@
 
         function enviarFrancosWhatsApp() {
             const texto = "*PLANILLA DE FRANCOS - SOLES DEL OESTE*\n\n```\n" + generarTextoEstiloDirectiva() + "\n```";
-            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(texto);
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), '_blank');
         }
 
         function exportarFrancosAExcel() {
@@ -2410,10 +2429,10 @@
             const miGuardia = obtenerMiNombreGuardiaPlanilla();
             if (!miGuardia) return;
             if (!confirm(`¿Borrar únicamente tus francos (${miGuardia}) de este mes? Los francos de los demás guardias no se tocarán.`)) return;
-            
+
             const mesKey = getClaveMesFrancos();
             let francosMes = {...obtenerFrancosMes()};
-            
+
             Object.keys(francosMes).forEach(fechaKey => {
                 if (francosMes[fechaKey].toLowerCase() === miGuardia.toLowerCase()) {
                     delete francosMes[fechaKey];
@@ -2636,15 +2655,15 @@
             const hora24 = `${horas}:${minutos}`;
 
             const mensaje = "*BARRIO SOLES DEL OESTE - Puesto 2*\n\n" +
-                "✨ *AVISO DE INGRESO Y RELEVO DE GUARDIA*\n\n" +
-                "🔘 *Fecha:* " + fecha + "\n" +
-                "🔘 *Hora de ingreso:* " + hora24 + " hs\n" +
-                "🔘 *Ingresa:* " + nombre + "\n" +
-                "🔘 *Releva a:* " + companero + "\n" +
-                "🔘 *Turno:* " + turno + "\n\n" +
+                "📢 *AVISO DE INGRESO Y RELEVO DE GUARDIA*\n\n" +
+                "📅 *Fecha:* " + fecha + "\n" +
+                "🕒 *Hora de ingreso:* " + hora24 + " hs\n" +
+                "👮 *Ingresa:* " + nombre + "\n" +
+                "🔁 *Releva a:* " + companero + "\n" +
+                "🌓 *Turno:* " + turno + "\n\n" +
                 "✅ _Puesto relevado sin novedad._";
 
-            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje);
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje), '_blank');
         }
 
         function cambiarMes(dir) {
@@ -2717,7 +2736,7 @@
             ocultarTodosSubformulariosHerramientas();
             document.getElementById('form-rondin').style.display = 'block';
             document.getElementById('back-icon').style.display = 'inline';
-            
+
             const ahora = new Date();
             const h = String(ahora.getHours()).padStart(2, '0');
             const m = String(ahora.getMinutes()).padStart(2, '0');
@@ -2782,11 +2801,11 @@
             const m = String(ahora.getMinutes()).padStart(2, '0');
 
             let mensaje = "*BARRIO SOLES DEL OESTE*\n\n" +
-                "✨ *INFORME DE NOVEDAD*\n\n" +
-                "🔘 *Fecha:* " + fecha + " - *Hora:* " + h + ":" + m + "\n" +
-                "🔘 *Ubicación:* Manzana " + manzana + ", Lote " + lote + "\n" +
-                "🔘 *Incidencia:* " + tipoIncidencia + "\n\n" +
-                "🔸 *Detalle de los Hechos:*\n" + detalle + "\n\n" +
+                "🚨 *INFORME DE NOVEDAD*\n\n" +
+                "📅 *Fecha:* " + fecha + " - *Hora:* " + h + ":" + m + "\n" +
+                "📍 *Ubicación:* Manzana " + manzana + ", Lote " + lote + "\n" +
+                "⚠️ *Incidencia:* " + tipoIncidencia + "\n\n" +
+                "📝 *Detalle de los Hechos:*\n" + detalle + "\n\n" +
                 "✅ *Estado / Conclusión:* " + estadoFinal;
 
             document.getElementById('textoPreviewSalida').value = mensaje;
@@ -2797,7 +2816,7 @@
         function enviarReporteWhatsAppDefinitivo() {
             const mensajeFinal = document.getElementById('textoPreviewSalida').value;
             if (!mensajeFinal) return;
-            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensajeFinal);
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensajeFinal), '_blank');
         }
 
         function generarReporteRondinWhatsApp() {
@@ -2812,7 +2831,7 @@
             const baliza = document.getElementById('rondinBaliza').value.trim() || "Si";
             const casco = document.getElementById('rondinCasco').value.trim() || "Si";
             const estGeneral = document.getElementById('rondinEstadoGeneral').value.trim() || "Sin novedades";
-            
+
             const linterna = document.getElementById('rondinLinterna').value.trim() || "En funcionamiento";
             const batLinterna = document.getElementById('rondinBateriaLinterna').value.trim() || "Completa";
             const handy = document.getElementById('rondinHandy').value.trim() || "En funcionamiento";
@@ -2825,32 +2844,32 @@
             const m = String(ahora.getMinutes()).padStart(2, '0');
             const horaActual = `${h}:${m}`;
             const horaIngresoFinal = horaIngresoInput !== "" ? horaIngresoInput : horaActual;
-            
+
             let textoSalida = "Pendiente";
             if (tipoRegistro === "salida") textoSalida = horaActual;
 
             const textoMensaje = "*SOLES DEL OESTE*\n\n" +
-                "🔘 RONDÍN: " + rondin + "\n" +
-                "🔘 FECHA: " + fecha + "\n" +
-                "🔘 INGRESO: " + horaIngresoFinal + " \n\n" +
-                "🔘 CLIMA: " + clima + " \n\n" +
-                "✨ CONTROL DE LA MOTO: \n" +
-                "🔸 Llave: " + llave + " \n" +
-                "🔸 Nivel de aceite: " + aceite + "\n" +
-                "🔸 Nivel de Combustible de la moto: " + combMoto + "\n" +
-                "🔸 Bidón : " + bidon + " \n\n" +
-                "🔸 BALIZA AZUL: " + baliza + " \n" +
-                "🔸 Casco: " + casco + " \n" +
-                "🔸 Estado General: " + estGeneral + " \n\n\n" +
-                "✨ CONTROL DE ELEMENTOS DE TRABAJO:\n\n" +
-                "🔸 Linterna: " + linterna + " \n" +
+                "🏍️ RONDÍN: " + rondin + "\n" +
+                "📅 FECHA: " + fecha + "\n" +
+                "🕒 INGRESO: " + horaIngresoFinal + " \n\n" +
+                "🌤️ CLIMA: " + clima + " \n\n" +
+                "🏍️ CONTROL DE LA MOTO: \n" +
+                "🔑 Llave: " + llave + " \n" +
+                "🛢️ Nivel de aceite: " + aceite + "\n" +
+                "⛽ Nivel de Combustible de la moto: " + combMoto + "\n" +
+                "🛢️ Bidón : " + bidon + " \n\n" +
+                "🚨 BALIZA AZUL: " + baliza + " \n" +
+                "🪖 Casco: " + casco + " \n" +
+                "📋 Estado General: " + estGeneral + " \n\n\n" +
+                "🧰 CONTROL DE ELEMENTOS DE TRABAJO:\n\n" +
+                "🔦 Linterna: " + linterna + " \n" +
                 "  🔋 " + batLinterna + "\n" +
-                "🔸 Handy: " + handy + " \n" +
+                "📻 Handy: " + handy + " \n" +
                 "  🔋 " + batHandy + "\n\n" +
-                "🔘 SALIDA: " + textoSalida + "\n" +
+                "🕒 SALIDA: " + textoSalida + "\n" +
                 "✅ " + novedades;
 
-            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(textoMensaje);
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(textoMensaje), '_blank');
         }
 
         function generarReporteGuardiaWhatsApp() {
@@ -2914,42 +2933,48 @@
 
             const mensaje = "BARRIO SOLES DEL OESTE\n\n" +
                 "Parte del Portero: " + guardia + "\n\n" +
-                "🔘 fecha: " + fecha + "\n\n" +
-                "🔘 turno de: " + turno + "\n\n" +
-                "🔘 INGRESO de personas: " + ingresoPers + "\n" +
-                "🔘 SALIDA de Personas: " + salidaPers + "\n\n" +
-                "🔘 INGRESO de vehículos: " + ingresoVeh + "\n" +
-                "🔘 SALIDA de vehículos: " + salidaVeh + "\n\n" +
-                "🔸 Observación: " + observacion + "\n\n" +
-                "✨ CONTROL DE LA MOTO:\n" +
-                "🔸 Llave : " + motoLlave + "\n" +
-                "🔸 Nivel de aceite: " + motoAceite + "\n" +
-                "🔸 Nivel de Combustible:\n" +
+                "📅 fecha: " + fecha + "\n\n" +
+                "🕒 turno de: " + turno + "\n\n" +
+                "🚶 INGRESO de personas: " + ingresoPers + "\n" +
+                "🚶‍♂️ SALIDA de Personas: " + salidaPers + "\n\n" +
+                "🚗 INGRESO de vehículos: " + ingresoVeh + "\n" +
+                "🚙 SALIDA de vehículos: " + salidaVeh + "\n\n" +
+                "📝 Observación: " + observacion + "\n\n" +
+                "🏍️ CONTROL DE LA MOTO:\n" +
+                "🔑 Llave : " + motoLlave + "\n" +
+                "🛢️ Nivel de aceite: " + motoAceite + "\n" +
+                "⛽ Nivel de Combustible:\n" +
                 "Moto: " + combMoto + "\n" +
                 "Bidón : " + bidon + "\n\n" +
-                "🔸 BALIZA AZUL: " + motoBaliza + "\n" +
-                "🔸 Casco:  " + motoCasco + "\n" +
-                "🔸 Estado General:\n" +
+                "🚨 BALIZA AZUL: " + motoBaliza + "\n" +
+                "🪖 Casco:  " + motoCasco + "\n" +
+                "📋 Estado General:\n" +
                 motoEstado + "\n\n" +
-                "✨ CONTROL DE ELEMENTOS DE TRABAJO:\n\n" +
-                "🔸 LINTERNA CANTIDAD Y ESTADO: " + linternaCant + "\n" +
-                "🔸 Estado General: " + estadoLinternas + "\n" +
-                "🔋 Puesto: " + linterna1 + "\n" +
-                "🔋 Rondín: " + linterna2 + "\n\n" +
-                "🔸 HANDYS FUNCIONAMIENTO , CANTIDAD Y ESTADO: " + handyCant + "\n" +
-                "🔸 Estado General: " + estadoHandys + "\n" +
-                "🔋 Puesto: " + handy1 + "\n" +
-                "🔋 Rondín: " + handy2 + "\n\n" +
-                "✨ LIMPIEZA Y ESTADO CABINA DE GUARDIA : " + cabinaLimpieza + "\n\n" +
-                "• ✅ *CABINA CON CORRIENTE ELÉCTRICA*\n\n" +
-                "🔸 *CALOVENTOR*\n" + caloventor + "\n\n" +
-                "🔸 *MONITOR/CÁMARAS*\n" + monitores + "\n\n" +
-                "🔸 *PAVA ELÉCTRICA*\n" + pavaElectrica + "\n\n" +
-                "🔸 BATERÍAS: " + baterias + "\n\n" +
-                "🔘 *PORTERO ENTRANTE Y RESPONSABLE QUE HE CONTROLADO TODO EN EL RELEVO Y ME HAGO CARGO:* " + responsableFinal;
+                "🧰 CONTROL DE ELEMENTOS DE TRABAJO:\n\n" +
+                "🔦 LINTERNA CANTIDAD Y ESTADO: " + linternaCant + "\n" +
+                "🔋 Estado General: " + estadoLinternas + "\n" +
+                "👮 Puesto: " + linterna1 + "\n" +
+                "🏍️ Rondín: " + linterna2 + "\n\n" +
+                "📻 HANDYS FUNCIONAMIENTO , CANTIDAD Y ESTADO: " + handyCant + "\n" +
+                "🔋 Estado General: " + estadoHandys + "\n" +
+                "👮 Puesto: " + handy1 + "\n" +
+                "🏍️ Rondín: " + handy2 + "\n\n" +
+                "🧹 LIMPIEZA Y ESTADO CABINA DE GUARDIA : " + cabinaLimpieza + "\n\n" +
+                "• ⚡ *CABINA CON CORRIENTE ELÉCTRICA*\n\n" +
+                "🔥 *CALOVENTOR*\n" + caloventor + "\n\n" +
+                "📹 *MONITOR/CÁMARAS*\n" + monitores + "\n\n" +
+                "☕ *PAVA ELÉCTRICA*\n" + pavaElectrica + "\n\n" +
+                "🔋 BATERÍAS: " + baterias + "\n\n" +
+                "👮 *PORTERO ENTRANTE Y RESPONSABLE QUE HE CONTROLADO TODO EN EL RELEVO Y ME HAGO CARGO:* " + responsableFinal;
 
-            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje);
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje), '_blank');
         }
     </script>
 </body>
 </html>
+```[cite: 5]
+
+### Cómo probarlo al subirlo
+* Guarda el archivo en GitHub y abre la APK (o ciérrala del todo y vuelve a abrirla para refrescar la caché)[cite: 5].
+* Entra a **Escanear QR de recorrido**, pon el PIN `4920` y prueba el botón **📸 Forzar Cámara**[cite: 5].
+* Si el WebView de tu dispositivo sigue bloqueando el stream de video incluso al forzarlo, verás el motivo exacto debajo del cuadro y podrás usar el campo de **Respaldo manual** (por ejemplo `m82_l87_qr`) para cargar el punto y enviar el reporte[cite: 5].
