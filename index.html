@@ -1863,7 +1863,7 @@
                 `${iconoNov} ${detalleNovedad}`;
 
             document.getElementById('qr-survey-card').style.display = 'none';
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msgWhatsApp), '_blank');
+            window.open("https://wa.me/?text=" + encodeURIComponent(msgWhatsApp), '_blank');
         }
 
         function openRecorridoViewerForm() {
@@ -2377,7 +2377,7 @@
 
         function enviarFrancosWhatsApp() {
             const texto = "*PLANILLA DE FRANCOS - SOLES DEL OESTE*\n\n```\n" + generarTextoEstiloDirectiva() + "\n```";
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), '_blank');
+            window.open("https://wa.me/?text=" + encodeURIComponent(texto), '_blank');
         }
 
         function exportarFrancosAExcel() {
@@ -2663,7 +2663,7 @@
                 "🔸 *Turno:* " + turno + "\n\n" +
                 "✅ _Puesto relevado sin novedad._";
 
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje), '_blank');
+            window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), '_blank');
         }
 
         function cambiarMes(dir) {
@@ -2816,7 +2816,7 @@
         function enviarReporteWhatsAppDefinitivo() {
             const mensajeFinal = document.getElementById('textoPreviewSalida').value;
             if (!mensajeFinal) return;
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensajeFinal), '_blank');
+            window.open("https://wa.me/?text=" + encodeURIComponent(mensajeFinal), '_blank');
         }
 
         function generarReporteRondinWhatsApp() {
@@ -2871,7 +2871,7 @@
                 "🔘 SALIDA: " + textoSalida + "\n" +
                 "🔸 Novedades: " + novedades;
 
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(textoMensaje), '_blank');
+            window.open("https://wa.me/?text=" + encodeURIComponent(textoMensaje), '_blank');
         }
 
         function generarReporteGuardiaWhatsApp() {
@@ -2969,7 +2969,7 @@
                 "🔸 BATERÍAS: " + baterias + "\n\n" +
                 "🔘 *PORTERO ENTRANTE Y RESPONSABLE QUE HE CONTROLADO TODO EN EL RELEVO Y ME HAGO CARGO:* " + responsableFinal;
 
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje), '_blank');
+            window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), '_blank');
         }
     </script>
 </body>
