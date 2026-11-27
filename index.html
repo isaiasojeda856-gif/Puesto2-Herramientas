@@ -1567,27 +1567,77 @@
             iniciarCamaraQr();
         }
 
-        function iniciarCamaraQr() {
+            function iniciarCamaraQr() {
             const statusEl = document.getElementById('qr-reader-status');
-            if (typeof Html5Qrcode === 'undefined') {
-                statusEl.textContent = "No se pudo cargar la librería de cámara. Verifica tu conexión.";
+            const readerEl = document.getElementById('qr-reader');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusEl.textContent = "Este navegador o WebView no admite acceso a cámara (verifica HTTPS).";
                 return;
             }
+
             detenerCamaraQr();
-            statusEl.textContent = "Iniciando cámara...";
-            html5QrScannerObj = new Html5Qrcode("qr-reader");
-            html5QrScannerObj.start(
-                { facingMode: "environment" },
-                { fps: 10, qrbox: { width: 220, height: 220 } },
-                (decodedText) => {
-                    procesarLecturaQr(decodedText);
-                },
-                () => {}
-            ).then(() => {
-                statusEl.textContent = "Apunta la cámara al código QR del punto...";
-            }).catch((err) => {
-                statusEl.textContent = "Permiso de cámara requerido o no disponible (" + err + ").";
-            });
+            readerEl.innerHTML = "";
+            statusEl.textContent = "Abriendo cámara...";
+
+            let abierto = false;
+
+            const abrirVideoDirecto = () => {
+                if (abierto) return;
+                navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: "environment" } },
+                    audio: false
+                }).then((stream) => {
+                    if (abierto) {
+                        stream.getTracks().forEach(t => t.stop());
+                        return;
+                    }
+                    abierto = true;
+                    streamVideoDirecto = stream;
+
+                    const video = document.createElement("video");
+                    video.setAttribute("playsinline", "true");
+                    video.setAttribute("autoplay", "true");
+                    video.muted = true;
+                    video.style.width = "100%";
+                    video.style.maxHeight = "280px";
+                    video.style.objectFit = "cover";
+                    video.srcObject = stream;
+
+                    readerEl.innerHTML = "";
+                    readerEl.appendChild(video);
+                    video.play().catch(() => {});
+                    statusEl.textContent = "Cámara activa. Apunta al código QR del punto...";
+                }).catch((err) => {
+                    statusEl.textContent = "No se pudo abrir la cámara: " + (err && err.message ? err.message : err);
+                });
+            };
+
+            const timerFallback = setTimeout(abrirVideoDirecto, 2500);
+
+            if (typeof Html5Qrcode !== 'undefined') {
+                html5QrScannerObj = new Html5Qrcode("qr-reader");
+                html5QrScannerObj.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    (decodedText) => {
+                        abierto = true;
+                        clearTimeout(timerFallback);
+                        procesarLecturaQr(decodedText);
+                    },
+                    () => {}
+                ).then(() => {
+                    abierto = true;
+                    clearTimeout(timerFallback);
+                    statusEl.textContent = "Apunta la cámara al código QR del punto...";
+                }).catch(() => {
+                    clearTimeout(timerFallback);
+                    abrirVideoDirecto();
+                });
+            } else {
+                clearTimeout(timerFallback);
+                abrirVideoDirecto();
+            }
         }
 
         function reiniciarCamaraQr() {
