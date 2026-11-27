@@ -6,6 +6,8 @@
     <title>B.S. Sentir - Puesto 2</title>
     <!-- Librería para generar archivos Excel (.xlsx) reales -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Librería Lector QR por cámara -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <!-- Firebase SDK (Compat) -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -194,6 +196,8 @@
         .icon-tools { background-color: rgba(232, 67, 147, 0.15); }
         .icon-profile { background-color: rgba(108, 92, 231, 0.15); }
         .icon-francos { background-color: rgba(9, 132, 227, 0.15); }
+        .icon-qr { background-color: rgba(253, 203, 110, 0.25); }
+        .icon-ruta { background-color: rgba(0, 206, 201, 0.18); }
 
         .menu-info h3 {
             font-size: 1rem;
@@ -262,6 +266,83 @@
 
         .btn-action:active {
             opacity: 0.8;
+        }
+
+        /* Estilos Específicos QR y Recorrido */
+        .qr-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .qr-choice-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .qr-choice-btn {
+            padding: 12px 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .qr-choice-btn.active {
+            background-color: var(--header-bg);
+            color: #ffffff;
+            border-color: var(--header-bg);
+        }
+
+        .qr-choice-btn.active-ok {
+            background-color: #00b894;
+            color: #ffffff;
+            border-color: #00b894;
+        }
+
+        .qr-choice-btn.active-warn {
+            background-color: #d63031;
+            color: #ffffff;
+            border-color: #d63031;
+        }
+
+        .ruta-step-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .ruta-step-item.done {
+            border-left: 4px solid #00b894;
+        }
+
+        .ruta-step-item.pending {
+            opacity: 0.65;
+            border-left: 4px solid var(--border-color);
+        }
+
+        .ruta-badge-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            flex-shrink: 0;
         }
 
         /* Contenedor de Botones de IA */
@@ -492,7 +573,7 @@
     <!-- PANTALLA DE INICIO DE SESIÓN OBLIGATORIA -->
     <div id="login-screen">
         <div class="login-box">
-            <div class="login-logo">&#128737;&#65039;</div>
+            <div class="login-logo">🛡️</div>
             <h2 style="text-align: center; font-size: 1.25rem; margin-bottom: 4px; color: var(--text-color);">B.S. Sentir - Puesto 2</h2>
             <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
                 Inicia sesión para proteger tus francos y registros de turno. Tu sesión quedará guardada en este dispositivo.
@@ -523,7 +604,7 @@
         <div class="header-actions">
             <span id="firebase-status" style="font-size: 0.65rem; background: #d63031; padding: 3px 6px; border-radius: 8px; color:white;">Conectando...</span>
             <button class="icon-btn" onclick="limpiarCacheYRecargar()" title="Actualizar aplicación">&#8635;</button>
-            <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Cambiar Tema">&#127769;</button>
+            <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Cambiar Tema">🌙</button>
         </div>
     </header>
 
@@ -533,7 +614,7 @@
         <!-- VISTA 1: MENÚ PRINCIPAL -->
         <div id="view-categorias" class="view active">
             <div class="menu-card" onclick="switchTab('reportes')">
-                <div class="menu-icon icon-report">&#128680;</div>
+                <div class="menu-icon icon-report">🚨</div>
                 <div class="menu-info">
                     <h3>Generador de Reportes</h3>
                     <p>Informe de novedad e incidencias con asistencia de IA</p>
@@ -541,15 +622,15 @@
             </div>
 
             <div class="menu-card" onclick="switchTab('herramientas')">
-                <div class="menu-icon icon-tools">&#128736;&#65039;</div>
+                <div class="menu-icon icon-tools">🛠️</div>
                 <div class="menu-info">
                     <h3>Herramientas y Guías</h3>
-                    <p>Rondín, parte del portero y selección de francos</p>
+                    <p>Rondín, parte del portero, francos y control QR</p>
                 </div>
             </div>
 
             <div class="menu-card" onclick="switchTab('perfil')">
-                <div class="menu-icon icon-profile">&#128100;</div>
+                <div class="menu-icon icon-profile">👤</div>
                 <div class="menu-info">
                     <h3>Mi Perfil ("Yo")</h3>
                     <p>Tus datos guardados, control de turnos y aviso de ingreso</p>
@@ -583,17 +664,17 @@
                 
                 <div class="ai-buttons-container">
                     <button type="button" class="btn-ai-offline" onclick="redactarConIAOffline()">
-                        <span>&#9889;</span> IA Local (Sin Internet)
+                        <span>✨</span> IA Local (Sin Internet)
                     </button>
                     <button type="button" class="btn-ai-online" onclick="redactarConIAOnline()">
-                        <span>&#127760;</span> IA Online (Con Internet)
+                        <span>🤖</span> IA Online (Con Internet)
                     </button>
                 </div>
             </div>
 
             <div class="form-group">
                 <label>&iquest;Hubo personas involucradas / identificadas?</label>
-                <span style="font-size: 0.75rem; color: #d63031; display: block; margin-bottom: 5px;">&#9888;&#65039; Al seleccionar "Sí", se habilitarán los campos obligatorios.</span>
+                <span style="font-size: 0.75rem; color: #d63031; display: block; margin-bottom: 5px;">🔸 Al seleccionar "Sí", se habilitarán los campos obligatorios.</span>
                 <select id="repPersonaCheck" onchange="toggleSeccionPersonas()">
                     <option value="no">No / No aplica</option>
                     <option value="si">Sí, identificadas</option>
@@ -627,19 +708,17 @@
                 <input type="text" id="repEstadoFinal" placeholder="Ej: Sin novedades / Se acompaña al sector">
             </div>
 
-            <!-- Botón para generar vista previa -->
             <button class="btn-action" onclick="mostrarVistaPreviaReporte()">Generar Vista Previa del Mensaje</button>
 
-            <!-- Panel Desplegable de Vista Previa -->
             <div id="panel-vista-previa" style="display: none; background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; margin-top: 15px; margin-bottom: 30px;">
-                <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--header-bg);">&#128065;&#65039; Vista Previa del Mensaje (Listo para WhatsApp):</h3>
+                <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--header-bg);">📋 Vista Previa del Mensaje (Listo para WhatsApp):</h3>
                 
                 <div class="form-group">
                     <textarea id="textoPreviewSalida" rows="6" readonly style="font-family: monospace; font-size: 0.85rem; background-color: var(--card-bg);"></textarea>
                 </div>
 
                 <button class="btn-action" style="margin-top: 5px; margin-bottom: 0; background-color: #25D366; color: white;" onclick="enviarReporteWhatsAppDefinitivo()">
-                    &#128172; Enviar Reporte por WhatsApp
+                    📲 Enviar Reporte por WhatsApp
                 </button>
             </div>
         </div>
@@ -649,8 +728,24 @@
             <div id="tools-menu">
                 <h2 class="section-title">Herramientas Operativas</h2>
                 
+                <div class="menu-card" onclick="openQrScannerForm()">
+                    <div class="menu-icon icon-qr">📱</div>
+                    <div class="menu-info">
+                        <h3>ESCANEAR QR DE RECORRIDO</h3>
+                        <p>Lectura de puntos QR (1-24) con verificación PIN</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="openRecorridoViewerForm()">
+                    <div class="menu-icon icon-ruta">🗺️</div>
+                    <div class="menu-info">
+                        <h3>VER RECORRIDO SEGUIDO</h3>
+                        <p>Control de puntos escaneados, horarios y novedades</p>
+                    </div>
+                </div>
+
                 <div class="menu-card" onclick="openRondinForm()">
-                    <div class="menu-icon icon-tools">&#128692;</div>
+                    <div class="menu-icon icon-tools">🚴</div>
                     <div class="menu-info">
                         <h3>RONDÍN INGRESO/SALIDA</h3>
                         <p>Formulario de control de moto y elementos de trabajo</p>
@@ -658,7 +753,7 @@
                 </div>
 
                 <div class="menu-card" onclick="openGuardiaForm()">
-                    <div class="menu-icon icon-report">&#128104;&#8205;&#128187;</div>
+                    <div class="menu-icon icon-report">👨‍💻</div>
                     <div class="menu-info">
                         <h3>PARTE DEL PORTERO (GUARDIAS)</h3>
                         <p>Control de turnos, ingresos, moto y elementos de cabina</p>
@@ -666,10 +761,152 @@
                 </div>
 
                 <div class="menu-card" onclick="openFrancosForm()">
-                    <div class="menu-icon icon-francos">&#128197;</div>
+                    <div class="menu-icon icon-francos">📅</div>
                     <div class="menu-info">
                         <h3>PLANILLA DE FRANCOS (ESTILO DIRECTIVA)</h3>
                         <p>Selección y formato idéntico a la planilla oficial</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APARTADO NUEVO 1: ESCANEAR QR DE RECORRIDO -->
+            <div id="form-qr-scanner" style="display: none;">
+                <h2 class="section-title">📱 Escáner QR de Recorrido</h2>
+
+                <!-- Bloqueo si no viene de la APK -->
+                <div id="qr-apk-blocked" class="profile-card" style="display: none; border-color: #d63031; text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🔒</div>
+                    <h3 style="color: #d63031; margin-bottom: 8px;">Acceso Restringido</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.4;">
+                        Este módulo solo funciona dentro de la <b>APK oficial de Puesto 2</b>. No está permitido escanear o registrar puntos desde navegadores externos.
+                    </p>
+                </div>
+
+                <!-- Paso 1: Solicitud de PIN (4920) -->
+                <div id="qr-pin-gate" class="profile-card" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <span style="font-size: 1.4rem;">🔐</span>
+                        <div>
+                            <h3 style="font-size: 1rem; color: var(--header-bg);">Validación de Seguridad</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">APK verificada. Ingresa el PIN operativo para habilitar la cámara.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Código PIN de Guardia:</label>
+                        <input type="password" id="qrPinInput" inputmode="numeric" maxlength="6" placeholder="••••">
+                    </div>
+                    <button class="btn-action" style="margin-top: 5px; margin-bottom: 0;" onclick="validarPinParaQr('scanner')">
+                        Desbloquear Lector QR
+                    </button>
+                </div>
+
+                <!-- Paso 2: Lector de Cámara + Encuesta de 2 Fases -->
+                <div id="qr-scanner-workspace" style="display: none;">
+                    <div class="profile-card" style="padding: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="font-size: 0.85rem; font-weight: bold; color: #00b894;">✅ APK + PIN Verificados</span>
+                            <button type="button" onclick="reiniciarCamaraQr()" style="background: none; border: 1px solid var(--header-bg); color: var(--header-bg); padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+                                📷 Activar Cámara
+                            </button>
+                        </div>
+
+                        <div id="qr-reader" style="width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); background: #000;"></div>
+                        <p id="qr-reader-status" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 8px;">
+                            Apunta la cámara al código QR del lote...
+                        </p>
+                    </div>
+
+                    <!-- Tarjeta de Punto Detectado + Encuesta de 2 Fases -->
+                    <div id="qr-survey-card" class="profile-card" style="display: none; border: 2px solid var(--header-bg);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span id="qrPuntoOrdenBadge" style="background: var(--header-bg); color: #fff; font-size: 0.75rem; font-weight: bold; padding: 3px 8px; border-radius: 6px;">PUNTO #1</span>
+                            <span id="qrPuntoKeyLabel" style="font-family: monospace; font-size: 0.78rem; color: var(--text-muted);">m87_l15_qr</span>
+                        </div>
+
+                        <h3 id="qrPuntoUbicacion" style="font-size: 1.05rem; margin-bottom: 10px;">Manzana 87, Lote 15</h3>
+
+                        <div id="qrPuntoFotoContainer" style="margin-bottom: 14px; text-align: center;">
+                            <img id="qrPuntoFoto" src="" alt="Referencia del punto" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color);" onerror="this.style.display='none'">
+                        </div>
+
+                        <!-- FASE 1 DE LA ENCUESTA -->
+                        <div class="form-group">
+                            <label>🔘 Fase 1 &bull; Estado del Recorrido:</label>
+                            <div class="qr-choice-grid">
+                                <button type="button" class="qr-choice-btn" id="btn-fase1-Inicio recorrido" onclick="seleccionarFase1('Inicio recorrido')">🟢 Inicio recorrido</button>
+                                <button type="button" class="qr-choice-btn" id="btn-fase1-Continúo con el recorrido" onclick="seleccionarFase1('Continúo con el recorrido')">🔵 Continúo con el recorrido</button>
+                                <button type="button" class="qr-choice-btn" id="btn-fase1-Finalizo el recorrido" onclick="seleccionarFase1('Finalizo el recorrido')">🏁 Finalizo el recorrido</button>
+                            </div>
+                        </div>
+
+                        <!-- FASE 2 DE LA ENCUESTA -->
+                        <div id="qr-fase2-container" style="display: none; margin-top: 15px;">
+                            <div class="form-group">
+                                <label>🔸 Fase 2 &bull; Reporte de Novedades:</label>
+                                <div class="qr-choice-grid-2">
+                                    <button type="button" class="qr-choice-btn" id="btn-fase2-sin" onclick="seleccionarFase2('sin_novedades')">✅ Sin novedades</button>
+                                    <button type="button" class="qr-choice-btn" id="btn-fase2-con" onclick="seleccionarFase2('novedades')">🔸 Novedades</button>
+                                </div>
+                            </div>
+
+                            <!-- Cuadro de texto solo si elige "Novedades" -->
+                            <div id="qr-novedades-box" class="form-group" style="display: none;">
+                                <label>🔸 Explica las novedades detectadas:</label>
+                                <textarea id="qrNovedadesTexto" rows="3" placeholder="Detalla aquí lo observado en este punto..."></textarea>
+                            </div>
+
+                            <button type="button" class="btn-action" id="btnEnviarMarcajeQr" style="display: none; background-color: #25D366; margin-bottom: 5px;" onclick="registrarYEnviarMarcajeQr()">
+                                ✅ Confirmar y Enviar Mensaje
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APARTADO NUEVO 2: VER RECORRIDO SEGUIDO -->
+            <div id="form-recorrido-viewer" style="display: none;">
+                <h2 class="section-title">🗺️ Recorrido Seguido</h2>
+
+                <!-- Bloqueo si no viene de la APK -->
+                <div id="ruta-apk-blocked" class="profile-card" style="display: none; border-color: #d63031; text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🔒</div>
+                    <h3 style="color: #d63031; margin-bottom: 8px;">Acceso Restringido</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">
+                        Solo puedes consultar el recorrido desde la <b>APK oficial de Puesto 2</b>.
+                    </p>
+                </div>
+
+                <!-- Solicitud de PIN si aún no se desbloqueó -->
+                <div id="ruta-pin-gate" class="profile-card" style="display: none;">
+                    <h3 style="font-size: 1rem; color: var(--header-bg); margin-bottom: 6px;">🔐 Ingresa PIN para Ver Recorrido</h3>
+                    <div class="form-group">
+                        <input type="password" id="rutaPinInput" inputmode="numeric" maxlength="6" placeholder="••••">
+                    </div>
+                    <button class="btn-action" style="margin-top: 5px; margin-bottom: 0;" onclick="validarPinParaQr('viewer')">
+                        Ver Recorrido
+                    </button>
+                </div>
+
+                <!-- Contenido del Recorrido -->
+                <div id="ruta-viewer-workspace" style="display: none;">
+                    <div class="profile-card" style="padding: 15px;">
+                        <div class="row-inputs" style="align-items: flex-end; margin-bottom: 10px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Fecha del Recorrido:</label>
+                                <input type="date" id="rutaFechaFiltro" onchange="renderizarVistaRecorrido()">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Progreso:</label>
+                                <input type="text" id="rutaResumenProgreso" readonly style="font-weight: bold; text-align: center; color: #00b894;">
+                            </div>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted);">
+                            Orden oficial de patrullaje (Punto 1 al 24) según marcajes registrados.
+                        </p>
+                    </div>
+
+                    <div id="ruta-lista-puntos">
+                        <!-- Renderizado dinámico de los 24 puntos y su estado -->
                     </div>
                 </div>
             </div>
@@ -701,62 +938,62 @@
                     <input type="text" id="rondinClima" placeholder="Ej: Soleado">
                 </div>
 
-                <div class="sub-section-title">&#10024; CONTROL DE LA MOTO:</div>
+                <div class="sub-section-title">✨ CONTROL DE LA MOTO:</div>
 
                 <div class="form-group">
-                    <label>&#128312; Llave:</label>
+                    <label>🔸 Llave:</label>
                     <input type="text" id="rondinLlave" value="Si">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128312; Nivel de aceite:</label>
+                    <label>🔸 Nivel de aceite:</label>
                     <input type="text" id="rondinAceite" value="Completo">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128312; Nivel de Combustible de la moto:</label>
+                    <label>🔸 Nivel de Combustible de la moto:</label>
                     <input type="text" id="rondinCombustibleMoto" value="Completo">
                 </div>
 
                 <div class="form-group">
-                    <label>Bidón:</label>
+                    <label>🔸 Bidón:</label>
                     <input type="text" id="rondinBidon" value="Medio">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128312; BALIZA AZUL:</label>
+                    <label>🔸 BALIZA AZUL:</label>
                     <input type="text" id="rondinBaliza" value="Si">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128312; Casco:</label>
+                    <label>🔸 Casco:</label>
                     <input type="text" id="rondinCasco" value="Si">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128312; Estado General:</label>
+                    <label>🔸 Estado General:</label>
                     <input type="text" id="rondinEstadoGeneral" value="Sin novedades">
                 </div>
 
-                <div class="sub-section-title">&#10024; CONTROL DE ELEMENTOS DE TRABAJO:</div>
+                <div class="sub-section-title">✨ CONTROL DE ELEMENTOS DE TRABAJO:</div>
 
                 <div class="form-group">
-                    <label>&#128312; Linterna (Estado):</label>
+                    <label>🔸 Linterna (Estado):</label>
                     <input type="text" id="rondinLinterna" value="En funcionamiento">
                 </div>
 
                 <div class="form-group">
-                    <label>&nbsp;&nbsp;&nbsp;&nbsp;&#128267; Batería Linterna:</label>
+                    <label>&nbsp;&nbsp;&nbsp;&nbsp;🔋 Batería Linterna:</label>
                     <input type="text" id="rondinBateriaLinterna" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128312; Handy (Estado):</label>
+                    <label>🔸 Handy (Estado):</label>
                     <input type="text" id="rondinHandy" value="En funcionamiento">
                 </div>
 
                 <div class="form-group">
-                    <label>&nbsp;&nbsp;&nbsp;&nbsp;&#128267; Batería Handy:</label>
+                    <label>&nbsp;&nbsp;&nbsp;&nbsp;🔋 Batería Handy:</label>
                     <input type="text" id="rondinBateriaHandy" value="Completa">
                 </div>
 
@@ -774,7 +1011,7 @@
                 
                 <div style="background-color: rgba(74, 144, 226, 0.12); border: 1px solid var(--header-bg); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
                     <p style="font-size: 0.85rem; color: var(--text-color); line-height: 1.4;">
-                        &#8505;&#65039; <b>Aviso de Memoria:</b> Si seleccionas <i>"No"</i> en novedades, el sistema guardará y mantendrá tus datos anteriores de equipos. El campo <b>Responsable</b> es libre y editable.
+                        💡 <b>Aviso de Memoria:</b> Si seleccionas <i>"No"</i> en novedades, el sistema guardará y mantendrá tus datos anteriores de equipos. El campo <b>Responsable</b> es libre y editable.
                     </p>
                 </div>
 
@@ -791,54 +1028,54 @@
                 <div class="sub-section-title">FLUJO DE ACCESOS</div>
 
                 <div class="form-group">
-                    <label>&#128280; Ingreso de personas:</label>
+                    <label>🔘 Ingreso de personas:</label>
                     <input type="text" id="gIngresoPers" placeholder="4">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128280; Salida de Personas:</label>
+                    <label>🔘 Salida de Personas:</label>
                     <input type="text" id="gSalidaPers" placeholder="7">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128280; Ingreso de vehículos:</label>
+                    <label>🔘 Ingreso de vehículos:</label>
                     <input type="text" id="gIngresoVeh" placeholder="101">
                 </div>
 
                 <div class="form-group">
-                    <label>&#128280; Salida de vehículos:</label>
+                    <label>🔘 Salida de vehículos:</label>
                     <input type="text" id="gSalidaVeh" placeholder="128">
                 </div>
 
                 <div class="sub-section-title">COMBUSTIBLE Y BATERÍAS</div>
 
                 <div class="form-group">
-                    <label>Nivel de Combustible (Moto):</label>
+                    <label>🔸 Nivel de Combustible (Moto):</label>
                     <input type="text" id="gMotoCombustible" value="Completo">
                 </div>
 
                 <div class="form-group">
-                    <label>Nivel de Combustible (Bidón):</label>
+                    <label>🔸 Nivel de Combustible (Bidón):</label>
                     <input type="text" id="gMotoBidon" value="2,5 lts">
                 </div>
 
                 <div class="form-group">
-                    <label>Batería Linterna Puesto (Guardia):</label>
+                    <label>🔋 Batería Linterna Puesto (Guardia):</label>
                     <input type="text" id="gLinterna1" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>Batería Linterna Rondín:</label>
+                    <label>🔋 Batería Linterna Rondín:</label>
                     <input type="text" id="gLinterna2" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>Batería Handy Puesto (Guardia):</label>
+                    <label>🔋 Batería Handy Puesto (Guardia):</label>
                     <input type="text" id="gHandy1" value="Completa">
                 </div>
 
                 <div class="form-group">
-                    <label>Batería Handy Rondín:</label>
+                    <label>🔋 Batería Handy Rondín:</label>
                     <input type="text" id="gHandy2" value="Completa">
                 </div>
 
@@ -854,71 +1091,71 @@
                     <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--header-bg);">Detalle Extra de Equipos e Instalaciones:</h4>
                     
                     <div class="form-group">
-                        <label>Observación General:</label>
+                        <label>🔘 Observación General:</label>
                         <textarea id="gObservacion" rows="2">En orden y funcionando</textarea>
                     </div>
 
                     <div class="form-group">
-                        <label>Llave de la Moto:</label>
+                        <label>🔸 Llave de la Moto:</label>
                         <input type="text" id="gMotoLlave" value="si">
                     </div>
 
                     <div class="form-group">
-                        <label>Nivel de Aceite Moto:</label>
+                        <label>🔸 Nivel de Aceite Moto:</label>
                         <input type="text" id="gMotoAceite" value="Completo">
                     </div>
 
                     <div class="form-group">
-                        <label>Baliza Azul y Casco:</label>
+                        <label>🔸 Baliza Azul y Casco:</label>
                         <input type="text" id="gMotoBaliza" value="si">
                         <input type="text" id="gMotoCasco" value="si" style="margin-top:5px;">
                     </div>
 
                     <div class="form-group">
-                        <label>Estado General de la Moto:</label>
+                        <label>🔸 Estado General de la Moto:</label>
                         <input type="text" id="gMotoEstado" value="En funcionamiento">
                     </div>
 
                     <div class="form-group">
-                        <label>Linternas Cantidad / Estado General:</label>
+                        <label>🔸 Linternas Cantidad / Estado General:</label>
                         <input type="text" id="gLinternaCant" value="2">
                         <input type="text" id="gEstadoLinternas" value="Ambas en funcionamiento" style="margin-top:5px;">
                     </div>
 
                     <div class="form-group">
-                        <label>Handys Cantidad / Estado General:</label>
+                        <label>🔸 Handys Cantidad / Estado General:</label>
                         <input type="text" id="gHandyCant" value="2">
                         <input type="text" id="gEstadoHandys" value="Ambos en funcionamiento" style="margin-top:5px;">
                     </div>
 
                     <div class="form-group">
-                        <label>Limpieza y Estado Cabina:</label>
+                        <label>✨ Limpieza y Estado Cabina:</label>
                         <input type="text" id="gCabinaLimpieza" value="Cabina limpia y en orden">
                     </div>
 
                     <div class="form-group">
-                        <label>Caloventor:</label>
+                        <label>🔸 Caloventor:</label>
                         <input type="text" id="gCaloventor" value="En funcionamiento">
                     </div>
 
                     <div class="form-group">
-                        <label>Monitores / Cámaras:</label>
+                        <label>🔸 Monitores / Cámaras:</label>
                         <input type="text" id="gMonitores" value="Sin novedades">
                     </div>
 
                     <div class="form-group">
-                        <label>Pava Eléctrica:</label>
+                        <label>🔸 Pava Eléctrica:</label>
                         <input type="text" id="gPava" value="En funcionamiento y sin problemas">
                     </div>
 
                     <div class="form-group">
-                        <label>Baterías:</label>
+                        <label>🔸 Baterías:</label>
                         <input type="text" id="gBaterias" value="2 colocadas - sin conexión">
                     </div>
                 </div>
 
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>Portero Entrante y Responsable (Editable):</label>
+                    <label>🔘 Portero Entrante y Responsable (Editable):</label>
                     <input type="text" id="gResponsable" placeholder="Ej: Tobías biasucci">
                 </div>
 
@@ -927,19 +1164,18 @@
 
             <!-- APARTADO: PLANILLA DE FRANCOS ESTILO DIRECTIVA -->
             <div id="form-francos" style="display: none;">
-                <h2 class="section-title">&#128197; Planilla de Francos</h2>
+                <h2 class="section-title">📅 Planilla de Francos</h2>
 
                 <div class="profile-card" style="padding: 15px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <label style="font-size: 0.9rem; font-weight: bold; margin: 0;">&#128274; Sesión Protegida (Solo tus francos):</label>
-                        <span style="font-size: 0.72rem; color: #00b894; font-weight: bold;">DNI Verificado</span>
+                        <label style="font-size: 0.9rem; font-weight: bold; margin: 0;">🔐 Sesión Protegida (Solo tus francos):</label>
+                        <span style="font-size: 0.72rem; color: #00b894; font-weight: bold;">✅ DNI Verificado</span>
                     </div>
                     <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
                         Por seguridad, solo puedes marcar o quitar los francos correspondientes a tu perfil iniciado.
                     </p>
                     
                     <div id="listaGuardiasFrancos" style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        <!-- Chips de guardias (solo lectura para los demás) -->
                     </div>
                 </div>
 
@@ -955,7 +1191,7 @@
                         <button class="icon-btn" id="btnMesSiguiente" onclick="cambiarMesFrancos(1)" style="color: var(--text-color);">&#9654;</button>
                     </div>
                     <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-bottom: 10px;">
-                        &#9888;&#65039; Solo puedes elegir francos para el mes actual y el mes que le sigue.
+                        ℹ️ Solo puedes elegir francos para el mes actual y el mes que le sigue.
                     </div>
 
                     <div class="calendar-grid" style="margin-bottom: 6px;">
@@ -969,21 +1205,19 @@
                     </div>
 
                     <div id="francosGridDays" class="calendar-grid">
-                        <!-- Días del calendario de francos -->
                     </div>
 
                     <div style="display: flex; gap: 12px; font-size: 0.75rem; margin-top: 12px; color: var(--text-muted); justify-content: center;">
-                        <span>&#129001; Tus días elegidos</span>
-                        <span>&#128997; Ocupado por otro</span>
-                        <span>&#11036; Disponible</span>
+                        <span>🟢 Tus días elegidos</span>
+                        <span>🔴 Ocupado por otro</span>
+                        <span>⚪ Disponible</span>
                     </div>
                 </div>
 
-                <!-- VISTA IDÉNTICA A LA IMAGEN DE LA DIRECTIVA -->
                 <div class="profile-card" style="padding: 15px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <h3 style="font-size: 0.95rem; color: var(--header-bg); margin: 0;">Planilla Oficial (Formato Directiva)</h3>
-                        <span style="font-size: 0.72rem; color: var(--text-muted);">&#128070; Toca tu fila para cambiar tu turno</span>
+                        <span style="font-size: 0.72rem; color: var(--text-muted);">👆 Toca tu fila para cambiar tu turno</span>
                     </div>
                     
                     <div style="overflow-x: auto;">
@@ -1000,36 +1234,35 @@
                                 </tr>
                             </thead>
                             <tbody id="tablaEstiloDirectivaBody">
-                                <!-- Filas idénticas a la imagen -->
                             </tbody>
                         </table>
                     </div>
 
                     <button class="btn-action" style="background-color: #6c5ce7; margin-top: 15px; margin-bottom: 8px;" onclick="abrirModalVistaPreviaPlanilla()">
-                        &#128065;&#65039; Ver Formato Texto (Directiva)
+                        👁️ Ver Formato Texto (Directiva)
                     </button>
 
                     <div class="row-inputs" style="margin-top: 5px; margin-bottom: 5px;">
                         <button class="btn-action" style="background-color: #25D366; color: white; margin: 0;" onclick="enviarFrancosWhatsApp()">
-                            &#128172; Enviar a WhatsApp
+                            📲 Enviar a WhatsApp
                         </button>
                         <button class="btn-action" style="background-color: #217346; margin: 0;" onclick="exportarFrancosAExcel()">
-                            &#128202; Descargar Excel
+                            📊 Descargar Excel
                         </button>
                     </div>
 
                     <button type="button" onclick="reiniciarMisFrancosMes()" style="background: none; border: 1px solid #d63031; color: #d63031; width: 100%; padding: 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 10px;">
-                        &#128465;&#65039; Borrar solo mis francos de este mes
+                        🗑️ Borrar solo mis francos de este mes
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- MODAL PARA CAMBIAR TURNO Y HORARIO DE UN GUARDIA (OCULTO POR DEFECTO) -->
+        <!-- MODAL PARA CAMBIAR TURNO Y HORARIO DE UN GUARDIA -->
         <div id="modal-cambiar-turno" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
             <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; width: 100%; max-width: 400px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="font-size: 1.05rem; color: var(--header-bg);">&#9999;&#65039; Modificar Tu Turno / Horario</h3>
+                    <h3 style="font-size: 1.05rem; color: var(--header-bg);">🕒 Modificar Tu Turno / Horario</h3>
                     <button onclick="cerrarModalTurno()" style="background:none; border:none; font-size: 1.3rem; cursor:pointer; color:var(--text-color);">&times;</button>
                 </div>
                 
@@ -1055,17 +1288,17 @@
 
                 <div style="display: flex; gap: 10px; margin-top: 15px;">
                     <button class="btn-action" style="background-color: #0084d1; margin: 0; flex: 1;" onclick="guardarCambioTurnoModal()">
-                        &#128190; Guardar Cambios
+                        💾 Guardar Cambios
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- MODAL / VISTA PREVIA DE PLANILLA ESTILO DIRECTIVA (OCULTO POR DEFECTO) -->
+        <!-- MODAL / VISTA PREVIA DE PLANILLA ESTILO DIRECTIVA -->
         <div id="modal-vista-planilla" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
             <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <h3 style="font-size: 1.05rem; color: var(--header-bg);">&#128203; Planilla Estilo Directiva</h3>
+                    <h3 style="font-size: 1.05rem; color: var(--header-bg);">📋 Planilla Estilo Directiva</h3>
                     <button onclick="cerrarModalPlanilla()" style="background:none; border:none; font-size: 1.3rem; cursor:pointer; color:var(--text-color);">&times;</button>
                 </div>
                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Formato exacto listo para enviar o copiar:</p>
@@ -1073,10 +1306,10 @@
                 
                 <div style="display: flex; gap: 10px; margin-top: 12px;">
                     <button class="btn-action" style="background-color: #0084d1; margin: 0; flex: 1;" onclick="copiarPlanillaAlPortapapeles()">
-                        &#128203; Copiar Texto
+                        📋 Copiar Texto
                     </button>
                     <button class="btn-action" style="background-color: #25D366; color: white; margin: 0; flex: 1;" onclick="enviarFrancosWhatsApp()">
-                        &#128172; Enviar WhatsApp
+                        📲 Enviar WhatsApp
                     </button>
                 </div>
             </div>
@@ -1088,7 +1321,7 @@
             
             <div class="profile-card">
                 <div class="profile-header">
-                    <div class="profile-avatar">&#128104;&#8205;&#128187;</div>
+                    <div class="profile-avatar">👮‍♂️</div>
                     <div class="profile-info">
                         <h3 id="perfilNombreVisual">Guardia del Puesto 2</h3>
                         <p>Soles del Oeste &bull; Sesión Activa</p>
@@ -1111,7 +1344,7 @@
                 </div>
 
                 <button type="button" onclick="cerrarSesionGuardia()" style="background: none; border: 1px solid #d63031; color: #d63031; width: 100%; padding: 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 5px;">
-                    &#128682; Cerrar Sesión (Cambiar de Guardia)
+                    🚪 Cerrar Sesión (Cambiar de Guardia)
                 </button>
             </div>
 
@@ -1120,7 +1353,7 @@
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Al iniciar tu jornada, el sistema cierra y contabiliza automáticamente el turno del compañero saliente.</p>
                 
                 <div id="bannerPuestoActivo" style="background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.85rem;">
-                    &#128737;&#65039; <b>Puesto 2:</b> <span id="textoGuardiaEnPuesto">Sin guardia fichada actualmente</span>
+                    🛡️ <b>Puesto 2:</b> <span id="textoGuardiaEnPuesto">Sin guardia fichada actualmente</span>
                 </div>
 
                 <div class="form-group">
@@ -1130,7 +1363,6 @@
 
                 <button class="btn-action" style="margin-bottom: 10px;" onclick="gestionarTurnoClick()" id="btnFichaje">Iniciar Turno</button>
 
-                <!-- Panel Desplegable para el Relevo -->
                 <div id="panel-relevo-desplegable" style="display: none; background-color: var(--input-bg); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-top: 10px;">
                     <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--header-bg);">Datos del Relevo para WhatsApp:</h4>
                     
@@ -1174,7 +1406,6 @@
                 </div>
 
                 <div id="calendarGridDays" class="calendar-grid">
-                    <!-- Días generados por JS -->
                 </div>
 
                 <div style="margin-top: 15px; font-size: 0.9rem; font-weight: bold; text-align: right;">
@@ -1188,15 +1419,15 @@
     <!-- Barra de Navegación Inferior -->
     <nav class="bottom-nav">
         <button class="nav-item active" id="nav-btn-categorias" onclick="switchTab('categorias')">
-            <span class="icon">&#127968;</span>
+            <span class="icon">🏠</span>
             <span>Menú</span>
         </button>
         <button class="nav-item" id="nav-btn-herramientas" onclick="switchTab('herramientas')">
-            <span class="icon">&#128736;</span>
+            <span class="icon">🛠️</span>
             <span>Herramientas</span>
         </button>
         <button class="nav-item" id="nav-btn-perfil" onclick="switchTab('perfil')">
-            <span class="icon">&#128100;</span>
+            <span class="icon">👤</span>
             <span>Yo</span>
         </button>
     </nav>
@@ -1216,6 +1447,8 @@
             servicio: null,
             francos: {},
             usuarios: {},
+            puntos_qr: {},
+            recorridos_logs: {},
             guardias: {
                 "BIASUCCI TO": { turno: "mañana", horario: "07HS A 15HS" },
                 "OJEDA ISAIA": { turno: "tarde", horario: "15HS A 23HS" },
@@ -1232,6 +1465,8 @@
                 if (data.francos) cloudState.francos = data.francos;
                 if (data.guardias) cloudState.guardias = data.guardias;
                 if (data.usuarios) cloudState.usuarios = data.usuarios;
+                if (data.puntos_qr) cloudState.puntos_qr = data.puntos_qr;
+                if (data.recorridos_logs) cloudState.recorridos_logs = data.recorridos_logs;
             }
             document.getElementById('firebase-status').textContent = "En línea (Nube)";
             document.getElementById('firebase-status').style.background = "#00b894";
@@ -1246,6 +1481,379 @@
             if (document.getElementById('form-francos').style.display === 'block') {
                 renderizarModuloFrancos();
             }
+            if (document.getElementById('form-recorrido-viewer').style.display === 'block' && qrPinValidado) {
+                renderizarVistaRecorrido();
+            }
+        }
+
+        // ==========================================
+        // CONTROL DE ACCESO APK (WEBINTOAPP) + PIN 4920
+        // ==========================================
+        const QR_PIN_OFICIAL = "4920";
+        const FASES1_RECORRIDO = ["Inicio recorrido", "Continúo con el recorrido", "Finalizo el recorrido"];
+        let qrPinValidado = false;
+        let html5QrScannerObj = null;
+        let qrPuntoActual = null;
+        let qrFase1Seleccion = "";
+        let qrFase2Seleccion = "";
+
+        function esEjecucionDesdeApk() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('app') === 'puesto2_apk') {
+                localStorage.setItem('bs_apk_verificada', 'true');
+                return true;
+            }
+            if (localStorage.getItem('bs_apk_verificada') === 'true') {
+                return true;
+            }
+            const ua = navigator.userAgent || "";
+            if (/; wv\)/i.test(ua) || typeof window.Android !== 'undefined' || typeof window.WebIntoApp !== 'undefined') {
+                return true;
+            }
+            return false;
+        }
+
+        function validarPinParaQr(origen) {
+            const inputId = origen === 'scanner' ? 'qrPinInput' : 'rutaPinInput';
+            const valor = (document.getElementById(inputId).value || "").trim();
+            if (valor !== QR_PIN_OFICIAL) {
+                alert("PIN incorrecto. Acceso denegado.");
+                document.getElementById(inputId).value = "";
+                document.getElementById(inputId).focus();
+                return;
+            }
+            qrPinValidado = true;
+            if (origen === 'scanner') {
+                openQrScannerForm();
+            } else {
+                openRecorridoViewerForm();
+            }
+        }
+
+        function ocultarTodosSubformulariosHerramientas() {
+            detenerCamaraQr();
+            document.getElementById('tools-menu').style.display = 'none';
+            document.getElementById('form-qr-scanner').style.display = 'none';
+            document.getElementById('form-recorrido-viewer').style.display = 'none';
+            document.getElementById('form-rondin').style.display = 'none';
+            document.getElementById('form-guardia').style.display = 'none';
+            document.getElementById('form-francos').style.display = 'none';
+        }
+
+        function openQrScannerForm() {
+            ocultarTodosSubformulariosHerramientas();
+            document.getElementById('form-qr-scanner').style.display = 'block';
+            document.getElementById('back-icon').style.display = 'inline';
+
+            if (!esEjecucionDesdeApk()) {
+                document.getElementById('qr-apk-blocked').style.display = 'block';
+                document.getElementById('qr-pin-gate').style.display = 'none';
+                document.getElementById('qr-scanner-workspace').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('qr-apk-blocked').style.display = 'none';
+
+            if (!qrPinValidado) {
+                document.getElementById('qr-pin-gate').style.display = 'block';
+                document.getElementById('qr-scanner-workspace').style.display = 'none';
+                document.getElementById('qrPinInput').value = "";
+                return;
+            }
+
+            document.getElementById('qr-pin-gate').style.display = 'none';
+            document.getElementById('qr-scanner-workspace').style.display = 'block';
+            document.getElementById('qr-survey-card').style.display = 'none';
+            iniciarCamaraQr();
+        }
+
+        function iniciarCamaraQr() {
+            const statusEl = document.getElementById('qr-reader-status');
+            if (typeof Html5Qrcode === 'undefined') {
+                statusEl.textContent = "No se pudo cargar la librería de cámara. Verifica tu conexión.";
+                return;
+            }
+            detenerCamaraQr();
+            statusEl.textContent = "Iniciando cámara...";
+            html5QrScannerObj = new Html5Qrcode("qr-reader");
+            html5QrScannerObj.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    procesarLecturaQr(decodedText);
+                },
+                () => {}
+            ).then(() => {
+                statusEl.textContent = "Apunta la cámara al código QR del punto...";
+            }).catch((err) => {
+                statusEl.textContent = "Permiso de cámara requerido o no disponible (" + err + ").";
+            });
+        }
+
+        function reiniciarCamaraQr() {
+            document.getElementById('qr-survey-card').style.display = 'none';
+            iniciarCamaraQr();
+        }
+
+        function detenerCamaraQr() {
+            if (html5QrScannerObj) {
+                try {
+                    html5QrScannerObj.stop().then(() => {
+                        html5QrScannerObj.clear();
+                    }).catch(() => {});
+                } catch (e) {}
+                html5QrScannerObj = null;
+            }
+        }
+
+        function procesarLecturaQr(textoLeido) {
+            let clave = (textoLeido || "").trim();
+            const matchClave = clave.match(/m\d+_l\d+_qr/i);
+            if (matchClave) {
+                clave = matchClave[0].toLowerCase();
+            } else {
+                clave = clave.toLowerCase();
+            }
+
+            const puntos = cloudState.puntos_qr || {};
+            const punto = puntos[clave];
+
+            if (!punto || punto.activo === false) {
+                alert("Código QR no reconocido o inactivo en Puesto 2: " + textoLeido);
+                return;
+            }
+
+            detenerCamaraQr();
+            document.getElementById('qr-reader-status').textContent = "Punto detectado correctamente.";
+
+            qrPuntoActual = { key: clave, ...punto, fotoUrl: (punto.fotoUrl || "").trim() };
+            qrFase1Seleccion = "";
+            qrFase2Seleccion = "";
+
+            document.getElementById('qrPuntoOrdenBadge').textContent = `PUNTO #${punto.orden || '-'}`;
+            document.getElementById('qrPuntoKeyLabel').textContent = clave;
+            document.getElementById('qrPuntoUbicacion').textContent = punto.textoUbicacion || clave;
+
+            const fotoEl = document.getElementById('qrPuntoFoto');
+            if (qrPuntoActual.fotoUrl) {
+                fotoEl.src = qrPuntoActual.fotoUrl;
+                fotoEl.style.display = 'block';
+            } else {
+                fotoEl.style.display = 'none';
+                fotoEl.removeAttribute('src');
+            }
+
+            FASES1_RECORRIDO.forEach(op => {
+                document.getElementById('btn-fase1-' + op).classList.remove('active');
+            });
+            document.getElementById('btn-fase2-sin').classList.remove('active-ok');
+            document.getElementById('btn-fase2-con').classList.remove('active-warn');
+            document.getElementById('qr-fase2-container').style.display = 'none';
+            document.getElementById('qr-novedades-box').style.display = 'none';
+            document.getElementById('qrNovedadesTexto').value = "";
+            document.getElementById('btnEnviarMarcajeQr').style.display = 'none';
+
+            document.getElementById('qr-survey-card').style.display = 'block';
+            document.getElementById('qr-survey-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function seleccionarFase1(estado) {
+            qrFase1Seleccion = estado;
+            FASES1_RECORRIDO.forEach(op => {
+                const btn = document.getElementById('btn-fase1-' + op);
+                if (op === estado) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            document.getElementById('qr-fase2-container').style.display = 'block';
+        }
+
+        function seleccionarFase2(tipo) {
+            qrFase2Seleccion = tipo;
+            const btnSin = document.getElementById('btn-fase2-sin');
+            const btnCon = document.getElementById('btn-fase2-con');
+            const boxNov = document.getElementById('qr-novedades-box');
+            const btnEnviar = document.getElementById('btnEnviarMarcajeQr');
+
+            if (tipo === 'sin_novedades') {
+                btnSin.classList.add('active-ok');
+                btnCon.classList.remove('active-warn');
+                boxNov.style.display = 'none';
+                btnEnviar.style.display = 'block';
+            } else {
+                btnCon.classList.add('active-warn');
+                btnSin.classList.remove('active-ok');
+                boxNov.style.display = 'block';
+                btnEnviar.style.display = 'block';
+                document.getElementById('qrNovedadesTexto').focus();
+            }
+        }
+
+        async function registrarYEnviarMarcajeQr() {
+            if (!qrPuntoActual || !qrFase1Seleccion || !qrFase2Seleccion) {
+                alert("Completa las dos fases de la encuesta antes de enviar.");
+                return;
+            }
+
+            let detalleNovedad = "Recorrido realizado sin novedades";
+            if (qrFase2Seleccion === 'novedades') {
+                detalleNovedad = document.getElementById('qrNovedadesTexto').value.trim();
+                if (!detalleNovedad) {
+                    alert("Por favor, escribe el detalle de la novedad.");
+                    document.getElementById('qrNovedadesTexto').focus();
+                    return;
+                }
+            }
+
+            const sesion = obtenerSesionActiva();
+            const guardiaNombre = sesion ? sesion.nombre : "Guardia Puesto 2";
+            const ahora = new Date();
+            const yyyy = ahora.getFullYear();
+            const mm = String(ahora.getMonth() + 1).padStart(2, '0');
+            const dd = String(ahora.getDate()).padStart(2, '0');
+            const hh = String(ahora.getHours()).padStart(2, '0');
+            const min = String(ahora.getMinutes()).padStart(2, '0');
+            const fechaKey = `${yyyy}-${mm}-${dd}`;
+            const fechaVisible = `${dd}/${mm}/${yyyy}`;
+            const horaStr = `${hh}:${min}`;
+            const ubicacionQr = qrPuntoActual.textoUbicacion || qrPuntoActual.key;
+            const fotoUrl = (qrPuntoActual.fotoUrl || "").trim();
+
+            const registro = {
+                puntoKey: qrPuntoActual.key,
+                orden: qrPuntoActual.orden || 0,
+                ubicacion: ubicacionQr,
+                fotoUrl: fotoUrl,
+                estadoRecorrido: qrFase1Seleccion,
+                conNovedades: qrFase2Seleccion === 'novedades',
+                novedadTexto: detalleNovedad,
+                guardia: guardiaNombre,
+                hora: horaStr,
+                timestamp: ahora.toISOString()
+            };
+
+            await db.ref(`puesto2/recorridos_logs/${fechaKey}`).push(registro);
+
+            const lineaNovedad = qrFase2Seleccion === 'novedades'
+                ? `🔸 *Novedades:* ${detalleNovedad}`
+                : `✅ *Novedad:* ${detalleNovedad}`;
+
+            const msgWhatsApp =
+                "BARRIO SOLES DEL OESTE\n\n" +
+                "✨ *CONTROL DE RONDÍN - PUESTO 2*\n\n" +
+                `🔘 *Estado del recorrido:* ${qrFase1Seleccion}\n` +
+                `🔘 *Ubicación:* ${ubicacionQr}\n` +
+                `🔘 *Rondín:* ${guardiaNombre}\n` +
+                `🔘 *Fecha:* ${fechaVisible}\n` +
+                `🔘 *Hora:* ${horaStr} hs\n\n` +
+                lineaNovedad;
+
+            document.getElementById('qr-survey-card').style.display = 'none';
+
+            // Intenta compartir primero la foto de la base de datos y debajo el mensaje
+            if (fotoUrl && navigator.share) {
+                try {
+                    const resp = await fetch(fotoUrl);
+                    const blob = await resp.blob();
+                    const archivo = new File([blob], `${qrPuntoActual.key}.jpg`, { type: blob.type || "image/jpeg" });
+
+                    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                        await navigator.share({
+                            files: [archivo],
+                            text: msgWhatsApp
+                        });
+                        return;
+                    }
+                } catch (err) {}
+            }
+
+            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msgWhatsApp);
+        }
+
+        function openRecorridoViewerForm() {
+            ocultarTodosSubformulariosHerramientas();
+            document.getElementById('form-recorrido-viewer').style.display = 'block';
+            document.getElementById('back-icon').style.display = 'inline';
+
+            if (!esEjecucionDesdeApk()) {
+                document.getElementById('ruta-apk-blocked').style.display = 'block';
+                document.getElementById('ruta-pin-gate').style.display = 'none';
+                document.getElementById('ruta-viewer-workspace').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('ruta-apk-blocked').style.display = 'none';
+
+            if (!qrPinValidado) {
+                document.getElementById('ruta-pin-gate').style.display = 'block';
+                document.getElementById('ruta-viewer-workspace').style.display = 'none';
+                document.getElementById('rutaPinInput').value = "";
+                return;
+            }
+
+            document.getElementById('ruta-pin-gate').style.display = 'none';
+            document.getElementById('ruta-viewer-workspace').style.display = 'block';
+
+            const filtroInput = document.getElementById('rutaFechaFiltro');
+            if (!filtroInput.value) {
+                const hoy = new Date();
+                const yyyy = hoy.getFullYear();
+                const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+                const dd = String(hoy.getDate()).padStart(2, '0');
+                filtroInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+            renderizarVistaRecorrido();
+        }
+
+        function renderizarVistaRecorrido() {
+            const fechaSel = document.getElementById('rutaFechaFiltro').value;
+            const puntosObj = cloudState.puntos_qr || {};
+            const logsFechaObj = (cloudState.recorridos_logs && cloudState.recorridos_logs[fechaSel]) ? cloudState.recorridos_logs[fechaSel] : {};
+            const listaLogs = Object.values(logsFechaObj);
+
+            const puntosOrdenados = Object.keys(puntosObj)
+                .map(k => ({ key: k, ...puntosObj[k] }))
+                .sort((a, b) => (a.orden || 0) - (b.orden || 0));
+
+            const contenedor = document.getElementById('ruta-lista-puntos');
+            contenedor.innerHTML = '';
+
+            let completados = 0;
+
+            puntosOrdenados.forEach(p => {
+                const marcajesPunto = listaLogs.filter(l => l.puntoKey === p.key);
+                const ultimoMarcaje = marcajesPunto.length > 0 ? marcajesPunto[marcajesPunto.length - 1] : null;
+                if (ultimoMarcaje) completados++;
+
+                const div = document.createElement('div');
+                div.className = `ruta-step-item ${ultimoMarcaje ? 'done' : 'pending'}`;
+
+                const badgeBg = ultimoMarcaje ? '#00b894' : 'var(--border-color)';
+                const badgeColor = ultimoMarcaje ? '#ffffff' : 'var(--text-color)';
+
+                let detalleHtml = `<p style="font-size: 0.78rem; color: var(--text-muted);">Pendiente de escaneo</p>`;
+                if (ultimoMarcaje) {
+                    const colorNov = ultimoMarcaje.conNovedades ? '#d63031' : '#00b894';
+                    detalleHtml = `
+                        <p style="font-size: 0.78rem; color: var(--header-bg); font-weight: 600;">
+                            ✅ ${ultimoMarcaje.hora} hs &bull; ${ultimoMarcaje.estadoRecorrido} (${ultimoMarcaje.guardia})
+                        </p>
+                        <p style="font-size: 0.78rem; color: ${colorNov}; margin-top: 2px;">
+                            ${ultimoMarcaje.conNovedades ? '🔸 ' : '✅ '}${ultimoMarcaje.novedadTexto}
+                        </p>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <div class="ruta-badge-num" style="background: ${badgeBg}; color: ${badgeColor};">${p.orden || '-'}</div>
+                    <div style="flex: 1;">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 2px;">${p.textoUbicacion || p.key}</h4>
+                        ${detalleHtml}
+                    </div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.getElementById('rutaResumenProgreso').value = `${completados} / ${puntosOrdenados.length} pts`;
         }
 
         // ==========================================
@@ -1277,28 +1885,26 @@
             const dniInput = document.getElementById('loginDniInput').value.trim();
 
             if (!nombreInput || nombreInput.length < 3) {
-                alert("⚠️ Por favor, ingresa tu Nombre y Apellido completo.");
+                alert("Por favor, ingresa tu Nombre y Apellido completo.");
                 document.getElementById('loginNombreInput').focus();
                 return;
             }
 
             if (!dniInput || dniInput.length < 6) {
-                alert("⚠️ Por favor, ingresa un Número de Documento (D.N.I.) válido.");
+                alert("Por favor, ingresa un Número de Documento (D.N.I.) válido.");
                 document.getElementById('loginDniInput').focus();
                 return;
             }
 
             const nombreUpper = nombreInput.toUpperCase();
 
-            // Verificar si el DNI ya está registrado en la nube con otro nombre
             if (cloudState.usuarios && cloudState.usuarios[dniInput]) {
                 const usuarioRegistrado = cloudState.usuarios[dniInput];
                 if (usuarioRegistrado.nombre.toUpperCase() !== nombreUpper) {
-                    alert(`⛔ Este D.N.I. (${dniInput}) ya está registrado a nombre de "${usuarioRegistrado.nombre}". Ingresa el nombre exacto con el que te registraste.`);
+                    alert(`Este D.N.I. (${dniInput}) ya está registrado a nombre de "${usuarioRegistrado.nombre}". Ingresa el nombre exacto con el que te registraste.`);
                     return;
                 }
             } else {
-                // Registrar nuevo usuario en Firebase para bloquear su DNI
                 db.ref(`puesto2/usuarios/${dniInput}`).set({
                     nombre: nombreUpper,
                     dni: dniInput,
@@ -1306,7 +1912,6 @@
                 });
             }
 
-            // Asegurar que exista en la lista de guardias de la planilla
             let guardias = {...cloudState.guardias};
             if (!guardias[nombreUpper]) {
                 guardias[nombreUpper] = { turno: "mañana", horario: "07HS A 15HS", dni: dniInput };
@@ -1316,7 +1921,6 @@
                 db.ref('puesto2/guardias').set(guardias);
             }
 
-            // Guardar sesión permanente en localStorage
             localStorage.setItem('bs_session_nombre', nombreInput);
             localStorage.setItem('bs_session_dni', dniInput);
             localStorage.setItem('bs_guard_name', nombreInput);
@@ -1356,7 +1960,7 @@
                     names.forEach(name => caches.delete(name));
                 });
             }
-            alert("🔄 Caché limpiada. Actualizando aplicación...");
+            alert("Caché limpiada. Actualizando aplicación...");
             window.location.reload(true);
         }
 
@@ -1401,7 +2005,7 @@
             const miGuardia = obtenerMiNombreGuardiaPlanilla();
 
             if (nombreGuardia.toUpperCase() !== miGuardia.toUpperCase()) {
-                alert(`⛔ No puedes modificar el turno ni el horario de ${nombreGuardia}. Solo puedes editar tus propios datos.`);
+                alert(`No puedes modificar el turno ni el horario de ${nombreGuardia}. Solo puedes editar tus propios datos.`);
                 return;
             }
 
@@ -1448,7 +2052,7 @@
             const diffMeses = (nuevoMes.getFullYear() - anioActual) * 12 + (nuevoMes.getMonth() - mesActual);
 
             if (diffMeses < 0 || diffMeses > 1) {
-                alert("⚠️ Solo está permitido seleccionar francos para el mes actual o el mes que le sigue.");
+                alert("Solo está permitido seleccionar francos para el mes actual o el mes que le sigue.");
                 return;
             }
 
@@ -1485,7 +2089,7 @@
             }
 
             if (ocupante) {
-                alert(`⛔ El día ya fue elegido por ${ocupante}. No puedes modificar los francos de otro guardia.`);
+                alert(`El día ya fue elegido por ${ocupante}. No puedes modificar los francos de otro guardia.`);
                 return;
             }
 
@@ -1494,7 +2098,7 @@
             );
 
             if (diasDeEsteGuardia.length >= 4) {
-                alert(`⚠️ ${miGuardia} ya alcanzó el máximo de 4 francos permitidos en el mes.`);
+                alert(`${miGuardia} ya alcanzó el máximo de 4 francos permitidos en el mes.`);
                 return;
             }
 
@@ -1513,11 +2117,10 @@
             document.getElementById('btnMesAnterior').style.opacity = diffActual <= 0 ? '0.3' : '1';
             document.getElementById('btnMesSiguiente').style.opacity = diffActual >= 1 ? '0.3' : '1';
 
-            // Chips informativos (Oculta TEST APK)
             const listaContainer = document.getElementById('listaGuardiasFrancos');
             listaContainer.innerHTML = '';
             guardias.forEach(g => {
-                if (g.toUpperCase() === "TEST APK") return; // 🛑 Oculto de la vista
+                if (g.toUpperCase() === "TEST APK") return;
 
                 const count = Object.values(francos).filter(owner => owner.toLowerCase() === g.toLowerCase()).length;
                 const esMio = g.toUpperCase() === miGuardia.toUpperCase();
@@ -1544,7 +2147,6 @@
             document.getElementById('francosMonthYearTitle').innerText = `${nombreMesStr} ${year}`;
             document.getElementById('thTituloMes').innerText = `${nombreMesStr} ${year}`;
 
-            // Calendario táctil
             const primerDiaIndex = (new Date(year, month, 1).getDay() + 6) % 7;
             const totalDiasMes = new Date(year, month + 1, 0).getDate();
             const grid = document.getElementById('francosGridDays');
@@ -1585,12 +2187,11 @@
                 grid.appendChild(cell);
             }
 
-            // TABLA OFICIAL (Oculta TEST APK)
             const tbody = document.getElementById('tablaEstiloDirectivaBody');
             tbody.innerHTML = '';
 
             guardias.forEach((g) => {
-                if (g.toUpperCase() === "TEST APK") return; // 🛑 Oculto de la vista
+                if (g.toUpperCase() === "TEST APK") return;
 
                 const info = configGuardias[g] || { turno: "mañana", horario: "07HS A 15HS" };
                 const esMio = g.toUpperCase() === miGuardia.toUpperCase();
@@ -1673,13 +2274,13 @@
             txt.select();
             txt.setSelectionRange(0, 99999);
             navigator.clipboard.writeText(txt.value).then(() => {
-                alert("📋 ¡Planilla copiada al portapapeles!");
+                alert("¡Planilla copiada al portapapeles!");
             });
         }
 
         function enviarFrancosWhatsApp() {
             const texto = "*PLANILLA DE FRANCOS - SOLES DEL OESTE*\n\n```\n" + generarTextoEstiloDirectiva() + "\n```";
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), '_blank');
+            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(texto);
         }
 
         function exportarFrancosAExcel() {
@@ -1782,14 +2383,15 @@
             const newTheme = currentTheme === 'light' ? 'dark' : 'light';
             body.setAttribute('data-theme', newTheme);
             localStorage.setItem('bs_sentir_theme', newTheme);
-            document.getElementById('theme-btn').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            document.getElementById('theme-btn').textContent = newTheme === 'dark' ? '☀️' : '🌙';
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('bs_sentir_theme') || 'light';
             document.body.setAttribute('data-theme', savedTheme);
-            document.getElementById('theme-btn').textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+            document.getElementById('theme-btn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
+            esEjecucionDesdeApk();
             verificarEstadoSesion();
         });
 
@@ -1875,7 +2477,7 @@
                 if (confirm(`¿Deseas finalizar tu turno actual (${miNombre})?`)) {
                     registrarHorasHistorial(turnoObj);
                     db.ref('puesto2/servicio').set(null);
-                    alert("⏹️ Turno finalizado con éxito.");
+                    alert("Turno finalizado con éxito.");
                 }
             } else {
                 if (panel.style.display === 'block') {
@@ -1924,7 +2526,7 @@
 
             const companero = document.getElementById('relevoCompanero').value.trim();
             if (!companero) {
-                alert("⚠️ Es obligatorio indicar a qué guardia se releva antes de iniciar turno.");
+                alert("Es obligatorio indicar a qué guardia se releva antes de iniciar turno.");
                 document.getElementById('relevoCompanero').focus();
                 return;
             }
@@ -1956,15 +2558,15 @@
             const hora24 = `${horas}:${minutos}`;
 
             const mensaje = "*BARRIO SOLES DEL OESTE - Puesto 2*\n\n" +
-                "🚨 *AVISO DE INGRESO Y RELEVO DE GUARDIA*\n\n" +
-                "📅 *Fecha:* " + fecha + "\n" +
-                "⏰ *Hora de ingreso:* " + hora24 + " hs\n" +
-                "👤 *Ingresa:* " + nombre + "\n" +
-                "🔄 *Releva a:* " + companero + "\n" +
-                "📋 *Turno:* " + turno + "\n\n" +
+                "✨ *AVISO DE INGRESO Y RELEVO DE GUARDIA*\n\n" +
+                "🔘 *Fecha:* " + fecha + "\n" +
+                "🔘 *Hora de ingreso:* " + hora24 + " hs\n" +
+                "🔘 *Ingresa:* " + nombre + "\n" +
+                "🔘 *Releva a:* " + companero + "\n" +
+                "🔘 *Turno:* " + turno + "\n\n" +
                 "✅ _Puesto relevado sin novedad._";
 
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje), '_blank');
+            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje);
         }
 
         function cambiarMes(dir) {
@@ -2017,25 +2619,25 @@
         }
 
         function goHome() {
+            const formQr = document.getElementById('form-qr-scanner');
+            const formRuta = document.getElementById('form-recorrido-viewer');
             const formRondin = document.getElementById('form-rondin');
             const formGuardia = document.getElementById('form-guardia');
             const formFrancos = document.getElementById('form-francos');
-            if (formRondin.style.display === 'block' || formGuardia.style.display === 'block' || formFrancos.style.display === 'block') {
-                formRondin.style.display = 'none';
-                formGuardia.style.display = 'none';
-                formFrancos.style.display = 'none';
+
+            if (formQr.style.display === 'block' || formRuta.style.display === 'block' || formRondin.style.display === 'block' || formGuardia.style.display === 'block' || formFrancos.style.display === 'block') {
+                ocultarTodosSubformulariosHerramientas();
                 document.getElementById('tools-menu').style.display = 'block';
                 document.getElementById('back-icon').style.display = 'inline';
             } else {
+                detenerCamaraQr();
                 switchTab('categorias');
             }
         }
 
         function openRondinForm() {
-            document.getElementById('tools-menu').style.display = 'none';
+            ocultarTodosSubformulariosHerramientas();
             document.getElementById('form-rondin').style.display = 'block';
-            document.getElementById('form-guardia').style.display = 'none';
-            document.getElementById('form-francos').style.display = 'none';
             document.getElementById('back-icon').style.display = 'inline';
             
             const ahora = new Date();
@@ -2046,23 +2648,20 @@
         }
 
         function openGuardiaForm() {
-            document.getElementById('tools-menu').style.display = 'none';
+            ocultarTodosSubformulariosHerramientas();
             document.getElementById('form-guardia').style.display = 'block';
-            document.getElementById('form-rondin').style.display = 'none';
-            document.getElementById('form-francos').style.display = 'none';
             document.getElementById('back-icon').style.display = 'inline';
         }
 
         function openFrancosForm() {
-            document.getElementById('tools-menu').style.display = 'none';
+            ocultarTodosSubformulariosHerramientas();
             document.getElementById('form-francos').style.display = 'block';
-            document.getElementById('form-rondin').style.display = 'none';
-            document.getElementById('form-guardia').style.display = 'none';
             document.getElementById('back-icon').style.display = 'inline';
             renderizarModuloFrancos();
         }
 
         function switchTab(tabName) {
+            detenerCamaraQr();
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
             const backIcon = document.getElementById('back-icon');
@@ -2079,10 +2678,8 @@
                 } else if (tabName === 'herramientas') {
                     document.getElementById('view-herramientas').classList.add('active');
                     document.getElementById('nav-btn-herramientas').classList.add('active');
+                    ocultarTodosSubformulariosHerramientas();
                     document.getElementById('tools-menu').style.display = 'block';
-                    document.getElementById('form-rondin').style.display = 'none';
-                    document.getElementById('form-guardia').style.display = 'none';
-                    document.getElementById('form-francos').style.display = 'none';
                 } else if (tabName === 'perfil') {
                     document.getElementById('view-perfil').classList.add('active');
                     document.getElementById('nav-btn-perfil').classList.add('active');
@@ -2107,11 +2704,11 @@
             const m = String(ahora.getMinutes()).padStart(2, '0');
 
             let mensaje = "*BARRIO SOLES DEL OESTE*\n\n" +
-                "🚨 *INFORME DE NOVEDAD*\n\n" +
-                "📅 *Fecha:* " + fecha + " - *Hora:* " + h + ":" + m + "\n" +
-                "📍 *Ubicación:* Manzana " + manzana + ", Lote " + lote + "\n" +
-                "⚠️ *Incidencia:* " + tipoIncidencia + "\n\n" +
-                "📝 *Detalle de los Hechos:*\n" + detalle + "\n\n" +
+                "✨ *INFORME DE NOVEDAD*\n\n" +
+                "🔘 *Fecha:* " + fecha + " - *Hora:* " + h + ":" + m + "\n" +
+                "🔘 *Ubicación:* Manzana " + manzana + ", Lote " + lote + "\n" +
+                "🔘 *Incidencia:* " + tipoIncidencia + "\n\n" +
+                "🔸 *Detalle de los Hechos:*\n" + detalle + "\n\n" +
                 "✅ *Estado / Conclusión:* " + estadoFinal;
 
             document.getElementById('textoPreviewSalida').value = mensaje;
@@ -2122,7 +2719,7 @@
         function enviarReporteWhatsAppDefinitivo() {
             const mensajeFinal = document.getElementById('textoPreviewSalida').value;
             if (!mensajeFinal) return;
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensajeFinal), '_blank');
+            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensajeFinal);
         }
 
         function generarReporteRondinWhatsApp() {
@@ -2155,15 +2752,15 @@
             if (tipoRegistro === "salida") textoSalida = horaActual;
 
             const textoMensaje = "*SOLES DEL OESTE*\n\n" +
-                "RONDÍN: " + rondin + "\n" +
-                "FECHA: " + fecha + "\n" +
-                "INGRESO: " + horaIngresoFinal + " \n\n" +
-                "CLIMA: " + clima + " \n\n" +
+                "🔘 RONDÍN: " + rondin + "\n" +
+                "🔘 FECHA: " + fecha + "\n" +
+                "🔘 INGRESO: " + horaIngresoFinal + " \n\n" +
+                "🔘 CLIMA: " + clima + " \n\n" +
                 "✨ CONTROL DE LA MOTO: \n" +
                 "🔸 Llave: " + llave + " \n" +
                 "🔸 Nivel de aceite: " + aceite + "\n" +
                 "🔸 Nivel de Combustible de la moto: " + combMoto + "\n" +
-                "Bidón : " + bidon + " \n\n" +
+                "🔸 Bidón : " + bidon + " \n\n" +
                 "🔸 BALIZA AZUL: " + baliza + " \n" +
                 "🔸 Casco: " + casco + " \n" +
                 "🔸 Estado General: " + estGeneral + " \n\n\n" +
@@ -2172,10 +2769,10 @@
                 "  🔋 " + batLinterna + "\n" +
                 "🔸 Handy: " + handy + " \n" +
                 "  🔋 " + batHandy + "\n\n" +
-                "SALIDA: " + textoSalida + "\n" +
-                novedades;
+                "🔘 SALIDA: " + textoSalida + "\n" +
+                "✅ " + novedades;
 
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(textoMensaje), '_blank');
+            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(textoMensaje);
         }
 
         function generarReporteGuardiaWhatsApp() {
@@ -2245,7 +2842,7 @@
                 "🔘 SALIDA de Personas: " + salidaPers + "\n\n" +
                 "🔘 INGRESO de vehículos: " + ingresoVeh + "\n" +
                 "🔘 SALIDA de vehículos: " + salidaVeh + "\n\n" +
-                "🔘 Observación: " + observacion + "\n\n" +
+                "🔸 Observación: " + observacion + "\n\n" +
                 "✨ CONTROL DE LA MOTO:\n" +
                 "🔸 Llave : " + motoLlave + "\n" +
                 "🔸 Nivel de aceite: " + motoAceite + "\n" +
@@ -2273,9 +2870,8 @@
                 "🔸 BATERÍAS: " + baterias + "\n\n" +
                 "🔘 *PORTERO ENTRANTE Y RESPONSABLE QUE HE CONTROLADO TODO EN EL RELEVO Y ME HAGO CARGO:* " + responsableFinal;
 
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje), '_blank');
+            window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje);
         }
     </script>
 </body>
 </html>
-    
