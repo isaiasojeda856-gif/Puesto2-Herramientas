@@ -1567,32 +1567,40 @@
             iniciarCamaraQr();
         }
 
-            function iniciarCamaraQr() {
+   let streamVideoDirecto = null;
+
+        function iniciarCamaraQr() {
             const statusEl = document.getElementById('qr-reader-status');
             const readerEl = document.getElementById('qr-reader');
 
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                statusEl.textContent = "Este navegador o WebView no admite acceso a cámara (verifica HTTPS).";
-                return;
-            }
-
             detenerCamaraQr();
-            readerEl.innerHTML = "";
-            statusEl.textContent = "Abriendo cámara...";
+            if (readerEl) readerEl.innerHTML = "";
+            if (statusEl) statusEl.textContent = "Abriendo cámara...";
 
-            let abierto = false;
+            let resuelto = false;
 
             const abrirVideoDirecto = () => {
-                if (abierto) return;
+                if (resuelto) return;
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    resuelto = true;
+                    if (statusEl) {
+                        statusEl.textContent = "Este navegador o WebView no admite acceso a cámara (verifica HTTPS).";
+                    }
+                    return;
+                }
+
                 navigator.mediaDevices.getUserMedia({
                     video: { facingMode: { ideal: "environment" } },
                     audio: false
-                }).then((stream) => {
-                    if (abierto) {
+                })
+                .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }))
+                .then((stream) => {
+                    if (resuelto) {
                         stream.getTracks().forEach(t => t.stop());
                         return;
                     }
-                    abierto = true;
+                    resuelto = true;
                     streamVideoDirecto = stream;
 
                     const video = document.createElement("video");
@@ -1604,32 +1612,47 @@
                     video.style.objectFit = "cover";
                     video.srcObject = stream;
 
-                    readerEl.innerHTML = "";
-                    readerEl.appendChild(video);
+                    if (readerEl) {
+                        readerEl.innerHTML = "";
+                        readerEl.appendChild(video);
+                    }
                     video.play().catch(() => {});
-                    statusEl.textContent = "Cámara activa. Apunta al código QR del punto...";
-                }).catch((err) => {
-                    statusEl.textContent = "No se pudo abrir la cámara: " + (err && err.message ? err.message : err);
+                    if (statusEl) {
+                        statusEl.textContent = "Cámara activa. Apunta al código QR del punto...";
+                    }
+                })
+                .catch((err) => {
+                    resuelto = true;
+                    const detalle = err
+                        ? ((err.name || "Error") + (err.message ? ": " + err.message : ""))
+                        : "Sin detalle";
+                    if (statusEl) {
+                        statusEl.textContent = "No se pudo abrir la cámara (" + detalle + ").";
+                    }
                 });
             };
 
-            const timerFallback = setTimeout(abrirVideoDirecto, 2500);
+            const timerFallback = setTimeout(() => {
+                if (!resuelto) abrirVideoDirecto();
+            }, 2500);
 
-            if (typeof Html5Qrcode !== 'undefined') {
+            if (typeof Html5Qrcode !== 'undefined' && readerEl) {
                 html5QrScannerObj = new Html5Qrcode("qr-reader");
                 html5QrScannerObj.start(
                     { facingMode: "environment" },
                     { fps: 10, qrbox: { width: 220, height: 220 } },
                     (decodedText) => {
-                        abierto = true;
+                        resuelto = true;
                         clearTimeout(timerFallback);
                         procesarLecturaQr(decodedText);
                     },
                     () => {}
                 ).then(() => {
-                    abierto = true;
+                    resuelto = true;
                     clearTimeout(timerFallback);
-                    statusEl.textContent = "Apunta la cámara al código QR del punto...";
+                    if (statusEl) {
+                        statusEl.textContent = "Apunta la cámara al código QR del punto...";
+                    }
                 }).catch(() => {
                     clearTimeout(timerFallback);
                     abrirVideoDirecto();
@@ -1646,6 +1669,10 @@
         }
 
         function detenerCamaraQr() {
+            if (streamVideoDirecto) {
+                streamVideoDirecto.getTracks().forEach(track => track.stop());
+                streamVideoDirecto = null;
+            }
             if (html5QrScannerObj) {
                 try {
                     html5QrScannerObj.stop().then(() => {
@@ -1692,6 +1719,7 @@
                 fotoEl.style.display = 'none';
                 fotoEl.removeAttribute('src');
             }
+        }
 
             FASES1_RECORRIDO.forEach(op => {
                 document.getElementById('btn-fase1-' + op).classList.remove('active');
