@@ -528,36 +528,71 @@
 
 
         /* =========================================================
-           INICIO DE EVENTO EN LA APK - ESTILOS NAVIDAD (MODULAR)
+           INICIO DE EVENTO EN LA APK - ESTILOS NAVIDAD PRO (MODULAR)
            Para quitar o cambiar por otro evento: borrar desde INICIO hasta FINAL.
            ========================================================= */
         :root {
-            --navidad-rojo: #c62828;
-            --navidad-verde: #1b5e20;
-            --navidad-dorado: #f9a825;
+            --navidad-rojo: #b91c1c;
+            --navidad-rojo-oscuro: #7f1d1d;
+            --navidad-verde: #14532d;
+            --navidad-verde-claro: #166534;
+            --navidad-dorado: #fbbf24;
         }
 
-        body.evento-navidad-activo {
-            --navidad-acento-borde: rgba(198, 40, 40, 0.35);
-            --navidad-acento-verde: rgba(27, 94, 32, 0.32);
+        /* Fondo navideño profesional en modo claro (reemplaza el fondo blanco plano) */
+        body.evento-navidad-activo:not([data-theme="dark"]) {
+            background-color: #eef5f0;
+            background-image:
+                radial-gradient(circle at 12% 14%, rgba(251, 191, 36, 0.22) 0%, transparent 28%),
+                radial-gradient(circle at 88% 18%, rgba(185, 28, 28, 0.14) 0%, transparent 32%),
+                radial-gradient(circle at 50% 85%, rgba(20, 83, 45, 0.14) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f8f4 0%, #e7f1ea 55%, #dde9e0 100%);
+        }
+
+        /* Escena de casa navideña de noche en modo oscuro */
+        body.evento-navidad-activo[data-theme="dark"] {
+            background-color: #09111e;
+            background-image:
+                radial-gradient(circle at 78% 15%, rgba(254, 240, 138, 0.16) 0%, transparent 24%),
+                radial-gradient(circle at 22% 22%, rgba(56, 189, 248, 0.08) 0%, transparent 30%),
+                linear-gradient(180deg, #070d17 0%, #0d1a2d 52%, #132238 100%);
+        }
+
+        body.evento-navidad-activo .main-content {
+            position: relative;
+            z-index: 1;
         }
 
         body.evento-navidad-activo header {
+            position: relative;
+            z-index: 5;
             border-bottom: 3px solid var(--navidad-dorado);
-            background-image: linear-gradient(90deg, rgba(27, 94, 32, 0.22) 0%, rgba(198, 40, 40, 0.16) 100%);
+            background-image: linear-gradient(90deg, rgba(20, 83, 45, 0.28) 0%, rgba(185, 28, 28, 0.22) 100%);
+        }
+
+        body.evento-navidad-activo[data-theme="dark"] header {
+            background-image: linear-gradient(90deg, rgba(20, 83, 45, 0.35) 0%, rgba(127, 29, 29, 0.25) 100%);
         }
 
         body.evento-navidad-activo .nav-item.active {
-            color: var(--navidad-rojo);
+            color: #dc2626;
         }
 
-        body.evento-navidad-activo .menu-card {
-            border-color: var(--navidad-acento-borde);
-            box-shadow: 0 2px 8px rgba(27, 94, 32, 0.08);
+        body.evento-navidad-activo[data-theme="dark"] .nav-item.active {
+            color: var(--navidad-dorado);
         }
 
+        body.evento-navidad-activo .menu-card,
         body.evento-navidad-activo .profile-card {
-            border-color: var(--navidad-acento-verde);
+            border-color: rgba(217, 119, 6, 0.34);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        body.evento-navidad-activo[data-theme="dark"] .menu-card,
+        body.evento-navidad-activo[data-theme="dark"] .profile-card {
+            background-color: rgba(17, 26, 40, 0.84);
+            border-color: rgba(251, 191, 36, 0.26);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
 
         .navidad-badge-header {
@@ -567,9 +602,9 @@
             font-size: 0.68rem;
             font-weight: 700;
             background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 215, 64, 0.65);
-            color: #fffde7;
-            padding: 2px 7px;
+            border: 1px solid rgba(251, 191, 36, 0.75);
+            color: #fef9c3;
+            padding: 2px 8px;
             border-radius: 999px;
             white-space: nowrap;
             pointer-events: none;
@@ -585,12 +620,12 @@
             justify-content: space-between;
             gap: 8px;
             margin-bottom: 14px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 0.78rem;
+            padding: 9px 13px;
+            border-radius: 12px;
+            font-size: 0.8rem;
             font-weight: 600;
-            background: linear-gradient(90deg, rgba(27, 94, 32, 0.12), rgba(198, 40, 40, 0.12));
-            border: 1px solid rgba(249, 168, 37, 0.55);
+            background: linear-gradient(90deg, rgba(20, 83, 45, 0.14), rgba(185, 28, 28, 0.14));
+            border: 1px solid rgba(251, 191, 36, 0.6);
             color: var(--text-color);
         }
 
@@ -602,28 +637,102 @@
             background: none;
             border: none;
             color: var(--text-muted);
-            font-size: 1rem;
+            font-size: 1.05rem;
             line-height: 1;
             cursor: pointer;
             padding: 0 4px;
         }
 
-        #navidad-snow-layer {
+        /* Capa ambiental trasera: casa navideña de noche + Santa volando + nieve */
+        #navidad-ambient-layer {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: 1500;
+            z-index: 0;
             display: none;
+            overflow: hidden;
         }
 
-        body.evento-navidad-activo #navidad-snow-layer {
+        body.evento-navidad-activo #navidad-ambient-layer {
             display: block;
         }
 
+        #navidad-escena-svg {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 60px;
+            width: 100%;
+            height: 165px;
+            pointer-events: none;
+            opacity: 0.16;
+            transition: opacity 0.35s ease;
+        }
+
+        body.evento-navidad-activo[data-theme="dark"] #navidad-escena-svg {
+            opacity: 0.58;
+        }
+
+        #navidad-santa-runner {
+            position: fixed;
+            top: 16%;
+            left: -170px;
+            width: 135px;
+            height: 46px;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(0, 0, 0);
+            transition: opacity 0.4s ease;
+        }
+
+        body.evento-navidad-activo #navidad-santa-runner.volando {
+            opacity: 0.72;
+            animation: navidadVueloSanta 7.5s linear forwards;
+        }
+
+        body.evento-navidad-activo[data-theme="dark"] #navidad-santa-runner.volando {
+            opacity: 0.92;
+        }
+
+        @keyframes navidadVueloSanta {
+            0% {
+                transform: translate3d(0vw, 12px, 0);
+            }
+            25% {
+                transform: translate3d(30vw, -8px, 0);
+            }
+            50% {
+                transform: translate3d(60vw, 10px, 0);
+            }
+            75% {
+                transform: translate3d(90vw, -6px, 0);
+            }
+            100% {
+                transform: translate3d(calc(100vw + 210px), 6px, 0);
+            }
+        }
+
+        @keyframes navidadVentanaBrillo {
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 1; }
+        }
+
+        .navidad-ventana-luz {
+            animation: navidadVentanaBrillo 3.4s ease-in-out infinite;
+        }
+
+        #navidad-snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
         @media print {
-            #navidad-snow-layer,
+            #navidad-ambient-layer,
             .navidad-badge-header,
             .navidad-banner-sutil {
                 display: none !important;
@@ -3080,29 +3189,34 @@
         }
 
         // =========================================================
-        // INICIO DE EVENTO EN LA APK - LÓGICA NAVIDAD (MODULAR)
+        // INICIO DE EVENTO EN LA APK - LÓGICA NAVIDAD PRO (MODULAR)
         // Para quitar o cambiar por otro evento: borrar desde INICIO hasta FINAL.
         // =========================================================
-        (function initEventoNavidadPuesto2() {
-            const EVENTO_NAVIDAD_CONFIG = {
+        (function initEventoNavidadProPuesto2() {
+            const EVENTO_NAVIDAD_PRO_CONFIG = {
                 activoPorDefecto: true,
-                coposCantidad: 18,
+                coposCantidad: 24,
+                intervaloSantaMs: 14000,
+                duracionVueloSantaMs: 7600,
                 storageKeyActivo: 'bs_evento_navidad_activo',
                 storageKeyBannerOculto: 'bs_evento_navidad_banner_oculto'
             };
 
             let snowCanvas = null;
             let snowCtx = null;
+            let santaEl = null;
             let copos = [];
             let animId = null;
+            let santaIntervalId = null;
+            let santaTimeoutId = null;
 
             function estaNavidadActiva() {
-                const guardado = localStorage.getItem(EVENTO_NAVIDAD_CONFIG.storageKeyActivo);
-                if (guardado === null) return EVENTO_NAVIDAD_CONFIG.activoPorDefecto;
+                const guardado = localStorage.getItem(EVENTO_NAVIDAD_PRO_CONFIG.storageKeyActivo);
+                if (guardado === null) return EVENTO_NAVIDAD_PRO_CONFIG.activoPorDefecto;
                 return guardado === 'true';
             }
 
-            function crearElementosVisualesNavidad() {
+            function crearElementosNavidadPro() {
                 const headerActions = document.querySelector('header .header-actions');
                 if (headerActions && !document.getElementById('navidadBadgeHeader')) {
                     const badge = document.createElement('span');
@@ -3124,20 +3238,92 @@
                     banner.querySelector('.navidad-banner-close').addEventListener('click', function (e) {
                         e.stopPropagation();
                         banner.classList.remove('visible');
-                        localStorage.setItem(EVENTO_NAVIDAD_CONFIG.storageKeyBannerOculto, 'true');
+                        localStorage.setItem(EVENTO_NAVIDAD_PRO_CONFIG.storageKeyBannerOculto, 'true');
                     });
                     viewCategorias.insertBefore(banner, viewCategorias.firstChild);
                 }
 
-                if (!document.getElementById('navidad-snow-layer')) {
-                    snowCanvas = document.createElement('canvas');
-                    snowCanvas.id = 'navidad-snow-layer';
-                    document.body.appendChild(snowCanvas);
-                    snowCtx = snowCanvas.getContext('2d');
-                } else {
-                    snowCanvas = document.getElementById('navidad-snow-layer');
-                    snowCtx = snowCanvas.getContext('2d');
+                let ambientLayer = document.getElementById('navidad-ambient-layer');
+                if (!ambientLayer) {
+                    ambientLayer = document.createElement('div');
+                    ambientLayer.id = 'navidad-ambient-layer';
+                    ambientLayer.innerHTML = `
+                        <svg id="navidad-escena-svg" viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                            <!-- Colina nevada -->
+                            <path d="M0 132 Q200 105 420 128 T800 118 L800 180 L0 180 Z" fill="#1e293b"/>
+                            <!-- Pinos navideños laterales -->
+                            <polygon points="85,48 56,96 114,96" fill="#14532d"/>
+                            <polygon points="85,72 50,124 120,124" fill="#166534"/>
+                            <rect x="80" y="124" width="10" height="14" fill="#451a03"/>
+                            <circle cx="85" cy="46" r="3" fill="#fbbf24"/>
+
+                            <polygon points="715,52 686,98 744,98" fill="#14532d"/>
+                            <polygon points="715,74 680,124 750,124" fill="#166534"/>
+                            <rect x="710" y="124" width="10" height="14" fill="#451a03"/>
+                            <circle cx="715" cy="50" r="3" fill="#fbbf24"/>
+
+                            <!-- Casa navideña de noche al centro-derecha -->
+                            <g transform="translate(520, 44)">
+                                <!-- Chimenea y humo suave -->
+                                <rect x="116" y="4" width="14" height="24" fill="#7f1d1d"/>
+                                <circle cx="123" cy="-4" r="3.5" fill="rgba(226,232,240,0.45)"/>
+                                <circle cx="129" cy="-12" r="5" fill="rgba(226,232,240,0.3)"/>
+                                <!-- Fachada -->
+                                <rect x="14" y="42" width="124" height="68" rx="4" fill="#331a14"/>
+                                <!-- Techo nevado -->
+                                <polygon points="4,46 76,8 148,46" fill="#e2e8f0"/>
+                                <polygon points="14,46 76,14 138,46" fill="#991b1b"/>
+                                <!-- Puerta iluminada -->
+                                <rect x="64" y="68" width="24" height="42" rx="3" fill="#7c2d12"/>
+                                <circle cx="76" cy="54" r="5" fill="#22c55e"/>
+                                <!-- Ventanas cálidas navideñas -->
+                                <rect class="navidad-ventana-luz" x="26" y="60" width="24" height="22" rx="2" fill="#fde047"/>
+                                <line x1="38" y1="60" x2="38" y2="82" stroke="#991b1b" stroke-width="2"/>
+                                <line x1="26" y1="71" x2="50" y2="71" stroke="#991b1b" stroke-width="2"/>
+
+                                <rect class="navidad-ventana-luz" x="102" y="60" width="24" height="22" rx="2" fill="#fde047"/>
+                                <line x1="114" y1="60" x2="114" y2="82" stroke="#991b1b" stroke-width="2"/>
+                                <line x1="102" y1="71" x2="126" y2="71" stroke="#991b1b" stroke-width="2"/>
+
+                                <!-- Guirnalda de luces en el alero -->
+                                <circle cx="24" cy="48" r="2.6" fill="#ef4444"/>
+                                <circle cx="42" cy="50" r="2.6" fill="#22c55e"/>
+                                <circle cx="60" cy="48" r="2.6" fill="#fbbf24"/>
+                                <circle cx="78" cy="50" r="2.6" fill="#38bdf8"/>
+                                <circle cx="96" cy="48" r="2.6" fill="#ef4444"/>
+                                <circle cx="114" cy="50" r="2.6" fill="#22c55e"/>
+                                <circle cx="130" cy="48" r="2.6" fill="#fbbf24"/>
+                            </g>
+                        </svg>
+
+                        <div id="navidad-santa-runner" aria-hidden="true">
+                            <svg viewBox="0 0 140 48" width="135" height="46">
+                                <!-- Trineo rojo y dorado -->
+                                <path d="M12 28 L54 28 L60 18 L48 18 L44 24 L16 24 Z" fill="#dc2626"/>
+                                <path d="M8 31 L58 31" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+                                <!-- Santa Claus -->
+                                <circle cx="34" cy="15" r="5" fill="#fed7aa"/>
+                                <path d="M29 13 L35 7 L40 13 Z" fill="#dc2626"/>
+                                <circle cx="40" cy="13" r="2" fill="#ffffff"/>
+                                <!-- Reno al frente -->
+                                <line x1="56" y1="23" x2="94" y2="21" stroke="#fbbf24" stroke-width="1.2"/>
+                                <ellipse cx="104" cy="21" rx="9" ry="5" fill="#92400e"/>
+                                <circle cx="114" cy="17" r="4" fill="#92400e"/>
+                                <circle cx="118" cy="17" r="1.8" fill="#ef4444"/>
+                                <path d="M113 13 L111 8 M115 13 L118 8" stroke="#fef08a" stroke-width="1.5"/>
+                                <line x1="99" y1="26" x2="97" y2="33" stroke="#78350f" stroke-width="1.8"/>
+                                <line x1="108" y1="26" x2="111" y2="33" stroke="#78350f" stroke-width="1.8"/>
+                            </svg>
+                        </div>
+
+                        <canvas id="navidad-snow-canvas"></canvas>
+                    `;
+                    document.body.insertBefore(ambientLayer, document.body.firstChild);
                 }
+
+                snowCanvas = document.getElementById('navidad-snow-canvas');
+                snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+                santaEl = document.getElementById('navidad-santa-runner');
             }
 
             function redimensionarNieve() {
@@ -3150,14 +3336,14 @@
                 const w = snowCanvas ? snowCanvas.width : window.innerWidth;
                 const h = snowCanvas ? snowCanvas.height : window.innerHeight;
                 copos = [];
-                for (let i = 0; i < EVENTO_NAVIDAD_CONFIG.coposCantidad; i++) {
+                for (let i = 0; i < EVENTO_NAVIDAD_PRO_CONFIG.coposCantidad; i++) {
                     copos.push({
                         x: Math.random() * w,
                         y: Math.random() * h,
-                        r: 1.4 + Math.random() * 2.2,
+                        r: 1.4 + Math.random() * 2.3,
                         vy: 0.35 + Math.random() * 0.65,
                         vx: -0.25 + Math.random() * 0.5,
-                        alpha: 0.28 + Math.random() * 0.35
+                        alpha: 0.3 + Math.random() * 0.4
                     });
                 }
             }
@@ -3168,10 +3354,12 @@
                     return;
                 }
                 snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                const esOscuro = document.body.getAttribute('data-theme') === 'dark';
+
                 for (let i = 0; i < copos.length; i++) {
                     const c = copos[i];
                     c.y += c.vy;
-                    c.x += c.vx + Math.sin((c.y + i * 20) * 0.015) * 0.2;
+                    c.x += c.vx + Math.sin((c.y + i * 20) * 0.015) * 0.22;
 
                     if (c.y > snowCanvas.height + 6) {
                         c.y = -6;
@@ -3182,10 +3370,48 @@
 
                     snowCtx.beginPath();
                     snowCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-                    snowCtx.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
+                    snowCtx.fillStyle = esOscuro
+                        ? `rgba(255, 255, 255, ${c.alpha})`
+                        : `rgba(100, 149, 130, ${Math.min(0.45, c.alpha * 0.85)})`;
                     snowCtx.fill();
                 }
                 animId = requestAnimationFrame(animarNieve);
+            }
+
+            function dispararVueloSanta() {
+                if (!estaNavidadActiva() || !santaEl) return;
+                santaEl.classList.remove('volando');
+                void santaEl.offsetWidth;
+                santaEl.classList.add('volando');
+
+                if (santaTimeoutId) clearTimeout(santaTimeoutId);
+                santaTimeoutId = setTimeout(function () {
+                    if (santaEl) santaEl.classList.remove('volando');
+                }, EVENTO_NAVIDAD_PRO_CONFIG.duracionVueloSantaMs);
+            }
+
+            function gestionarCicloSanta() {
+                if (santaIntervalId) {
+                    clearInterval(santaIntervalId);
+                    santaIntervalId = null;
+                }
+                if (santaTimeoutId) {
+                    clearTimeout(santaTimeoutId);
+                    santaTimeoutId = null;
+                }
+                if (santaEl) {
+                    santaEl.classList.remove('volando');
+                }
+
+                if (!estaNavidadActiva()) return;
+
+                setTimeout(function () {
+                    if (estaNavidadActiva()) dispararVueloSanta();
+                }, 1800);
+
+                santaIntervalId = setInterval(function () {
+                    if (estaNavidadActiva()) dispararVueloSanta();
+                }, EVENTO_NAVIDAD_PRO_CONFIG.intervaloSantaMs);
             }
 
             function iniciarNieveSiCorresponde() {
@@ -3204,12 +3430,12 @@
                 if (!animId) animId = requestAnimationFrame(animarNieve);
             }
 
-            function aplicarEstadoNavidad() {
+            function aplicarEstadoNavidadPro() {
                 const activo = estaNavidadActiva();
                 document.body.classList.toggle('evento-navidad-activo', activo);
 
                 const banner = document.getElementById('navidadBannerSutil');
-                const bannerOculto = localStorage.getItem(EVENTO_NAVIDAD_CONFIG.storageKeyBannerOculto) === 'true';
+                const bannerOculto = localStorage.getItem(EVENTO_NAVIDAD_PRO_CONFIG.storageKeyBannerOculto) === 'true';
                 if (banner) {
                     if (activo && !bannerOculto) {
                         banner.classList.add('visible');
@@ -3219,17 +3445,18 @@
                 }
 
                 iniciarNieveSiCorresponde();
+                gestionarCicloSanta();
             }
 
             window.setEventoNavidadActivo = function (activo) {
-                localStorage.setItem(EVENTO_NAVIDAD_CONFIG.storageKeyActivo, activo ? 'true' : 'false');
-                aplicarEstadoNavidad();
+                localStorage.setItem(EVENTO_NAVIDAD_PRO_CONFIG.storageKeyActivo, activo ? 'true' : 'false');
+                aplicarEstadoNavidadPro();
             };
 
             window.addEventListener('resize', redimensionarNieve);
             window.addEventListener('DOMContentLoaded', function () {
-                crearElementosVisualesNavidad();
-                aplicarEstadoNavidad();
+                crearElementosNavidadPro();
+                aplicarEstadoNavidadPro();
             });
         })();
         // =========================================================
