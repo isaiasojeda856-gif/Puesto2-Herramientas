@@ -526,6 +526,113 @@
             font-weight: bold;
         }
 
+
+        /* =========================================================
+           INICIO DE EVENTO EN LA APK - ESTILOS NAVIDAD (MODULAR)
+           Para quitar o cambiar por otro evento: borrar desde INICIO hasta FINAL.
+           ========================================================= */
+        :root {
+            --navidad-rojo: #c62828;
+            --navidad-verde: #1b5e20;
+            --navidad-dorado: #f9a825;
+        }
+
+        body.evento-navidad-activo {
+            --navidad-acento-borde: rgba(198, 40, 40, 0.35);
+            --navidad-acento-verde: rgba(27, 94, 32, 0.32);
+        }
+
+        body.evento-navidad-activo header {
+            border-bottom: 3px solid var(--navidad-dorado);
+            background-image: linear-gradient(90deg, rgba(27, 94, 32, 0.22) 0%, rgba(198, 40, 40, 0.16) 100%);
+        }
+
+        body.evento-navidad-activo .nav-item.active {
+            color: var(--navidad-rojo);
+        }
+
+        body.evento-navidad-activo .menu-card {
+            border-color: var(--navidad-acento-borde);
+            box-shadow: 0 2px 8px rgba(27, 94, 32, 0.08);
+        }
+
+        body.evento-navidad-activo .profile-card {
+            border-color: var(--navidad-acento-verde);
+        }
+
+        .navidad-badge-header {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 215, 64, 0.65);
+            color: #fffde7;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        body.evento-navidad-activo .navidad-badge-header {
+            display: inline-flex;
+        }
+
+        .navidad-banner-sutil {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, rgba(27, 94, 32, 0.12), rgba(198, 40, 40, 0.12));
+            border: 1px solid rgba(249, 168, 37, 0.55);
+            color: var(--text-color);
+        }
+
+        body.evento-navidad-activo .navidad-banner-sutil.visible {
+            display: flex;
+        }
+
+        .navidad-banner-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        #navidad-snow-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1500;
+            display: none;
+        }
+
+        body.evento-navidad-activo #navidad-snow-layer {
+            display: block;
+        }
+
+        @media print {
+            #navidad-snow-layer,
+            .navidad-badge-header,
+            .navidad-banner-sutil {
+                display: none !important;
+            }
+        }
+        /* =========================================================
+           FINAL DE EVENTOS DE APK
+           ========================================================= */
+
         /* Barra de Navegación Inferior */
         nav.bottom-nav {
             background-color: var(--nav-bg);
@@ -2971,6 +3078,163 @@
 
             window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), '_blank');
         }
+
+        // =========================================================
+        // INICIO DE EVENTO EN LA APK - LÓGICA NAVIDAD (MODULAR)
+        // Para quitar o cambiar por otro evento: borrar desde INICIO hasta FINAL.
+        // =========================================================
+        (function initEventoNavidadPuesto2() {
+            const EVENTO_NAVIDAD_CONFIG = {
+                activoPorDefecto: true,
+                coposCantidad: 18,
+                storageKeyActivo: 'bs_evento_navidad_activo',
+                storageKeyBannerOculto: 'bs_evento_navidad_banner_oculto'
+            };
+
+            let snowCanvas = null;
+            let snowCtx = null;
+            let copos = [];
+            let animId = null;
+
+            function estaNavidadActiva() {
+                const guardado = localStorage.getItem(EVENTO_NAVIDAD_CONFIG.storageKeyActivo);
+                if (guardado === null) return EVENTO_NAVIDAD_CONFIG.activoPorDefecto;
+                return guardado === 'true';
+            }
+
+            function crearElementosVisualesNavidad() {
+                const headerActions = document.querySelector('header .header-actions');
+                if (headerActions && !document.getElementById('navidadBadgeHeader')) {
+                    const badge = document.createElement('span');
+                    badge.id = 'navidadBadgeHeader';
+                    badge.className = 'navidad-badge-header';
+                    badge.textContent = '🎄 Navidad';
+                    headerActions.insertBefore(badge, headerActions.firstChild);
+                }
+
+                const viewCategorias = document.getElementById('view-categorias');
+                if (viewCategorias && !document.getElementById('navidadBannerSutil')) {
+                    const banner = document.createElement('div');
+                    banner.id = 'navidadBannerSutil';
+                    banner.className = 'navidad-banner-sutil';
+                    banner.innerHTML = `
+                        <span>🎄 ¡Felices fiestas! Recorrido y guardia en Puesto 2.</span>
+                        <button type="button" class="navidad-banner-close" title="Ocultar saludo" aria-label="Ocultar saludo">&times;</button>
+                    `;
+                    banner.querySelector('.navidad-banner-close').addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        banner.classList.remove('visible');
+                        localStorage.setItem(EVENTO_NAVIDAD_CONFIG.storageKeyBannerOculto, 'true');
+                    });
+                    viewCategorias.insertBefore(banner, viewCategorias.firstChild);
+                }
+
+                if (!document.getElementById('navidad-snow-layer')) {
+                    snowCanvas = document.createElement('canvas');
+                    snowCanvas.id = 'navidad-snow-layer';
+                    document.body.appendChild(snowCanvas);
+                    snowCtx = snowCanvas.getContext('2d');
+                } else {
+                    snowCanvas = document.getElementById('navidad-snow-layer');
+                    snowCtx = snowCanvas.getContext('2d');
+                }
+            }
+
+            function redimensionarNieve() {
+                if (!snowCanvas) return;
+                snowCanvas.width = window.innerWidth;
+                snowCanvas.height = window.innerHeight;
+            }
+
+            function generarCopos() {
+                const w = snowCanvas ? snowCanvas.width : window.innerWidth;
+                const h = snowCanvas ? snowCanvas.height : window.innerHeight;
+                copos = [];
+                for (let i = 0; i < EVENTO_NAVIDAD_CONFIG.coposCantidad; i++) {
+                    copos.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: 1.4 + Math.random() * 2.2,
+                        vy: 0.35 + Math.random() * 0.65,
+                        vx: -0.25 + Math.random() * 0.5,
+                        alpha: 0.28 + Math.random() * 0.35
+                    });
+                }
+            }
+
+            function animarNieve() {
+                if (!estaNavidadActiva() || !snowCtx || !snowCanvas) {
+                    animId = null;
+                    return;
+                }
+                snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                for (let i = 0; i < copos.length; i++) {
+                    const c = copos[i];
+                    c.y += c.vy;
+                    c.x += c.vx + Math.sin((c.y + i * 20) * 0.015) * 0.2;
+
+                    if (c.y > snowCanvas.height + 6) {
+                        c.y = -6;
+                        c.x = Math.random() * snowCanvas.width;
+                    }
+                    if (c.x > snowCanvas.width + 6) c.x = -6;
+                    if (c.x < -6) c.x = snowCanvas.width + 6;
+
+                    snowCtx.beginPath();
+                    snowCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    snowCtx.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
+                    snowCtx.fill();
+                }
+                animId = requestAnimationFrame(animarNieve);
+            }
+
+            function iniciarNieveSiCorresponde() {
+                if (!estaNavidadActiva()) {
+                    if (animId) {
+                        cancelAnimationFrame(animId);
+                        animId = null;
+                    }
+                    if (snowCtx && snowCanvas) {
+                        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                    }
+                    return;
+                }
+                redimensionarNieve();
+                if (copos.length === 0) generarCopos();
+                if (!animId) animId = requestAnimationFrame(animarNieve);
+            }
+
+            function aplicarEstadoNavidad() {
+                const activo = estaNavidadActiva();
+                document.body.classList.toggle('evento-navidad-activo', activo);
+
+                const banner = document.getElementById('navidadBannerSutil');
+                const bannerOculto = localStorage.getItem(EVENTO_NAVIDAD_CONFIG.storageKeyBannerOculto) === 'true';
+                if (banner) {
+                    if (activo && !bannerOculto) {
+                        banner.classList.add('visible');
+                    } else {
+                        banner.classList.remove('visible');
+                    }
+                }
+
+                iniciarNieveSiCorresponde();
+            }
+
+            window.setEventoNavidadActivo = function (activo) {
+                localStorage.setItem(EVENTO_NAVIDAD_CONFIG.storageKeyActivo, activo ? 'true' : 'false');
+                aplicarEstadoNavidad();
+            };
+
+            window.addEventListener('resize', redimensionarNieve);
+            window.addEventListener('DOMContentLoaded', function () {
+                crearElementosVisualesNavidad();
+                aplicarEstadoNavidad();
+            });
+        })();
+        // =========================================================
+        // FINAL DE EVENTOS DE APK
+        // =========================================================
     </script>
 </body>
 </html>
