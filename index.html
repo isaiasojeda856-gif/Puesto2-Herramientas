@@ -1823,6 +1823,25 @@
                 </button>
             </div>
 
+            <!-- PANEL EXCLUSIVO DE LA CUENTA TEST APK PARA BORRAR CUENTAS -->
+            <div id="test-apk-admin-card" class="profile-card" style="display: none; border-color: #d63031;">
+                <h3 style="font-size: 1rem; margin-bottom: 6px; color: #d63031;">🛡️ Administración de Cuentas (Solo TEST APK)</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Esta opción está habilitada únicamente para la cuenta <b>TEST APK</b>. Selecciona una cuenta registrada para borrarla.
+                </p>
+
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label>Cuenta a borrar:</label>
+                    <select id="testApkSelectCuenta">
+                        <option value="">-- Seleccionar cuenta --</option>
+                    </select>
+                </div>
+
+                <button type="button" onclick="borrarCuentaDesdeTestApk()" style="background-color: #d63031; color: #ffffff; border: none; width: 100%; padding: 11px; border-radius: 8px; font-size: 0.88rem; font-weight: bold; cursor: pointer;">
+                    🗑️ Borrar cuenta seleccionada
+                </button>
+            </div>
+
             <div class="profile-card">
                 <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--header-bg);">Fichaje y Control de Relevo</h3>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Al iniciar tu jornada, el sistema cierra y contabiliza automáticamente el turno del compañero saliente.</p>
@@ -1937,7 +1956,7 @@
                 if (data.servicio !== undefined) cloudState.servicio = data.servicio;
                 if (data.francos) cloudState.francos = data.francos;
                 if (data.guardias) cloudState.guardias = data.guardias;
-                if (data.usuarios) cloudState.usuarios = data.usuarios;
+                cloudState.usuarios = data.usuarios || {};
                 if (data.puntos_qr) cloudState.puntos_qr = data.puntos_qr;
                 if (data.recorridos_logs) cloudState.recorridos_logs = data.recorridos_logs;
             }
@@ -1951,12 +1970,123 @@
 
         function sincronizarUICompleta() {
             actualizarUIEstadoTurno();
+            actualizarPanelBorrarCuentasTestApk();
             if (document.getElementById('form-francos').style.display === 'block') {
                 renderizarModuloFrancos();
             }
             if (document.getElementById('form-recorrido-viewer').style.display === 'block' && qrPinValidado) {
                 renderizarVistaRecorrido();
             }
+        }
+
+        // ==========================================
+        // OPCIÓN EXCLUSIVA DE CUENTA TEST APK: BORRAR CUENTAS
+        // ==========================================
+        function esCuentaTestApk() {
+            const sesion = obtenerSesionActiva();
+            if (!sesion || !sesion.nombre) return false;
+            return sesion.nombre.trim().toUpperCase() === "TEST APK";
+        }
+
+        function actualizarPanelBorrarCuentasTestApk() {
+            const card = document.getElementById('test-apk-admin-card');
+            const select = document.getElementById('testApkSelectCuenta');
+            if (!card || !select) return;
+
+            if (!esCuentaTestApk()) {
+                card.style.display = 'none';
+                select.innerHTML = '<option value="">-- Seleccionar cuenta --</option>';
+                return;
+            }
+
+            card.style.display = 'block';
+            const usuariosObj = cloudState.usuarios || {};
+            const keys = Object.keys(usuariosObj);
+            const previousValue = select.value;
+
+            select.innerHTML = '<option value="">-- Seleccionar cuenta --</option>';
+
+            keys.forEach((dniKey) => {
+                const usr = usuariosObj[dniKey];
+                if (!usr) return;
+                const nombreUsr = String(usr.nombre || '').trim();
+                const dniUsr = String(usr.dni || dniKey).trim();
+                if (nombreUsr.toUpperCase() === "TEST APK") return;
+
+                const option = document.createElement('option');
+                option.value = dniKey;
+                option.textContent = `${nombreUsr || 'Sin nombre'} (DNI: ${dniUsr})`;
+                select.appendChild(option);
+            });
+
+            if (previousValue && Array.from(select.options).some(opt => opt.value === previousValue)) {
+                select.value = previousValue;
+            }
+        }
+
+        function borrarCuentaDesdeTestApk() {
+            if (!esCuentaTestApk()) {
+                alert("Acceso denegado. Solo la cuenta TEST APK puede borrar cuentas.");
+                return;
+            }
+
+            const select = document.getElementById('testApkSelectCuenta');
+            const dniSeleccionado = select ? select.value : "";
+            if (!dniSeleccionado) {
+                alert("Selecciona una cuenta para borrar.");
+                return;
+            }
+
+            const usuariosObj = cloudState.usuarios || {};
+            const cuentaObj = usuariosObj[dniSeleccionado];
+            if (!cuentaObj) {
+                alert("La cuenta seleccionada ya no existe.");
+                actualizarPanelBorrarCuentasTestApk();
+                return;
+            }
+
+            const nombreCuenta = String(cuentaObj.nombre || dniSeleccionado).trim();
+            if (nombreCuenta.toUpperCase() === "TEST APK") {
+                alert("No se puede borrar la cuenta TEST APK.");
+                return;
+            }
+
+            if (!confirm(`¿Seguro que deseas borrar la cuenta "${nombreCuenta}" (DNI: ${dniSeleccionado})?`)) {
+                return;
+            }
+
+            db.ref(`puesto2/usuarios/${dniSeleccionado}`).remove()
+                .then(() => {
+                    const guardiasObj = { ...(cloudState.guardias || {}) };
+                    let guardiasModificadas = false;
+
+                    Object.keys(guardiasObj).forEach((gKey) => {
+                        const gData = guardiasObj[gKey];
+                        const coincideNombre = gKey.toUpperCase() === nombreCuenta.toUpperCase();
+                        const coincideDni = gData && String(gData.dni || '').trim() === String(dniSeleccionado).trim();
+                        if ((coincideNombre || coincideDni) && gKey.toUpperCase() !== "TEST APK") {
+                            delete guardiasObj[gKey];
+                            guardiasModificadas = true;
+                        }
+                    });
+
+                    if (guardiasModificadas) {
+                        return db.ref('puesto2/guardias').set(guardiasObj);
+                    }
+                })
+                .then(() => {
+                    if (cloudState.usuarios && cloudState.usuarios[dniSeleccionado]) {
+                        delete cloudState.usuarios[dniSeleccionado];
+                    }
+                    actualizarPanelBorrarCuentasTestApk();
+                    if (document.getElementById('form-francos').style.display === 'block') {
+                        renderizarModuloFrancos();
+                    }
+                    alert(`Cuenta "${nombreCuenta}" borrada correctamente.`);
+                })
+                .catch((err) => {
+                    alert("Error al borrar la cuenta: " + (err && err.message ? err.message : "Intenta nuevamente."));
+                });
         }
 
         // ==========================================
@@ -2496,6 +2626,7 @@
 
             cargarPartePorGuardia(nombre);
             actualizarUIEstadoTurno();
+            actualizarPanelBorrarCuentasTestApk();
             renderizarCalendario();
         }
 
@@ -2503,6 +2634,7 @@
             if (!confirm("¿Deseas cerrar sesión en este dispositivo? Tendrás que ingresar nuevamente tu Nombre y D.N.I. para entrar.")) return;
             localStorage.removeItem('bs_session_nombre');
             localStorage.removeItem('bs_session_dni');
+            actualizarPanelBorrarCuentasTestApk();
             document.getElementById('loginNombreInput').value = "";
             document.getElementById('loginDniInput').value = "";
             document.getElementById('login-screen').style.display = 'flex';
@@ -3247,6 +3379,7 @@
                     document.getElementById('nav-btn-perfil').classList.add('active');
                     backIcon.style.display = 'none';
                     actualizarUIEstadoTurno();
+                    actualizarPanelBorrarCuentasTestApk();
                     renderizarCalendario();
                 }
             }
@@ -4728,33 +4861,18 @@
                         overlay.classList.add('show');
                     } else {
                         banner.className = 'aj-room-banner open';
-                        banner.innerHTML = `<span>🟢 <strong>SALA ${state.roomCode} ACTIVA</strong></span><span>EN JUEGO</span>`;
+                        banner.innerHTML = `<span>🟢 <strong>SALA ${state.roomCode} ACTIVA</strong></span><span>EN CURSO</span>`;
                         overlay.classList.remove('show');
                     }
                 }
 
-                function checkGameStatus() {
-                    const legal = getLegalMoves({ board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant }, state.turn);
-                    const inCheck = isInCheck(state.board, state.turn);
-                    if (!legal.length) {
-                        state.gameOver = true;
-                        if (inCheck) {
-                            const winner = state.turn === 'w' ? 'b' : 'w';
-                            return { over: true, winner, motivo: 'Jaque mate', text: `Jaque mate. Ganan ${winner === 'w' ? 'Blancas' : 'Negras'}.` };
-                        }
-                        return { over: true, winner: 'd', motivo: 'Tablas por ahogado', text: 'Tablas por ahogado.' };
-                    }
-                    const turnoTxt = state.turn === 'w' ? 'Blancas' : 'Negras';
-                    return { over: false, winner: null, motivo: '', text: `Turno: ${turnoTxt}${inCheck ? ' (¡Jaque!)' : ''}` };
-                }
-
                 function renderBoard(isReplayMode = false) {
                     const boardEl = document.getElementById('ajBoard');
-                    const statusEl = document.getElementById('ajStatus');
-                    if (!boardEl || !statusEl || !state.board) return;
-
-                    state.board = normalizeBoardFromCloud(state.board);
+                    if (!boardEl) return;
+                    const normBoard = normalizeBoardFromCloud(state.board);
+                    state.board = normBoard;
                     boardEl.innerHTML = '';
+
                     const flip = !isReplayMode && state.modo === 'online' && state.myColor === 'b';
 
                     for (let vr = 0; vr < 8; vr++) {
@@ -4762,170 +4880,227 @@
                             const r = flip ? 7 - vr : vr;
                             const c = flip ? 7 - vc : vc;
                             const sq = document.createElement('div');
-                            sq.className = `aj-sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+                            const isLight = (r + c) % 2 === 0;
+                            sq.className = `aj-sq ${isLight ? 'light' : 'dark'}`;
 
-                            if (state.selected && state.selected.r === r && state.selected.c === c) sq.classList.add('sel');
-                            if (state.lastMove && ((state.lastMove.from.r === r && state.lastMove.from.c === c) || (state.lastMove.to.r === r && state.lastMove.to.c === c))) {
+                            if (state.selected && state.selected.r === r && state.selected.c === c) {
+                                sq.classList.add('sel');
+                            }
+                            if (state.lastMove && (
+                                (state.lastMove.from && state.lastMove.from.r === r && state.lastMove.from.c === c) ||
+                                (state.lastMove.to && state.lastMove.to.r === r && state.lastMove.to.c === c)
+                            )) {
                                 sq.classList.add('last');
                             }
-                            if (state.legalMoves.some(m => m.to.r === r && m.to.c === c)) sq.classList.add('hint');
-
-                            const p = state.board[r][c];
-                            if (p) {
-                                const pieceSpan = document.createElement('span');
-                                pieceSpan.className = `aj-piece ${p[0] === 'w' ? 'w' : 'b'}`;
-                                pieceSpan.textContent = PIECE_UNICODE[p] || '';
-                                sq.appendChild(pieceSpan);
+                            if (!isReplayMode && state.legalMoves.some(m => m.to.r === r && m.to.c === c)) {
+                                sq.classList.add('hint');
                             }
+
+                            const piece = normBoard[r][c];
+                            if (piece) {
+                                const glyph = PIECE_UNICODE[piece] || piece;
+                                const pColor = piece[0] === 'w' ? 'w' : 'b';
+                                sq.innerHTML = `<span class="aj-piece ${pColor}">${glyph}</span>`;
+                            }
+
                             if (!isReplayMode) {
-                                sq.onclick = () => handleSquareClick(r, c);
+                                sq.addEventListener('click', () => onSquareClick(r, c));
                             }
                             boardEl.appendChild(sq);
                         }
                     }
+                    actualizarSenalizacionSala();
+                }
 
-                    if (isReplayMode) {
-                        actualizarSenalizacionSala();
+                function updateStatusText(customText) {
+                    const el = document.getElementById('ajStatus');
+                    if (!el) return;
+                    if (customText) { el.textContent = customText; return; }
+
+                    if (state.modo === 'online' && state.roomData && state.roomData.estado === 'finalizada') {
+                        el.textContent = `🔒 Sala ${state.roomCode} finalizada.`;
                         return;
                     }
 
-                    const st = checkGameStatus();
-                    statusEl.textContent = st.text;
-                    actualizarSenalizacionSala();
-
-                    if (st.over) {
-                        const jug = getJugadorSesion();
-                        const wPlayer = state.modo === 'online' && state.roomData && state.roomData.blancas
-                            ? state.roomData.blancas
-                            : { id: jug.id, nombre: jug.nombre };
-                        const bPlayer = state.modo === 'online' && state.roomData && state.roomData.negras
-                            ? state.roomData.negras
-                            : { id: 'ia_bot', nombre: 'IA Puesto 2' };
-
-                        const matchId = state.modo === 'online' && state.roomCode
-                            ? `${state.roomCode}_${(state.roomData && state.roomData.creadaEn) || 'match'}`
-                            : `ia_${Date.now()}`;
-
-                        if (state.modo === 'online' && state.roomCode) {
-                            db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({ estado: 'finalizada', resultado: st.winner });
-                            if (state.roomData && state.roomData.blancas && state.roomData.negras) {
-                                applyMatchElo(state.roomCode, state.roomData.blancas, state.roomData.negras, st.winner);
-                            }
-                        }
-
-                        guardarPartidaEnHistorial(matchId, {
-                            modo: state.modo,
-                            blancas: wPlayer,
-                            negras: bPlayer,
-                            resultado: st.winner,
-                            ganadorTexto: getWinnerLabel(st.winner, wPlayer.nombre, bPlayer.nombre, st.motivo),
-                            motivo: st.motivo,
-                            fecha: new Date().toISOString(),
-                            moves: state.movesLog
-                        });
+                    const turnLabel = state.turn === 'w' ? 'Blancas' : 'Negras';
+                    const checkLabel = isInCheck(state.board, state.turn) ? ' • ¡JAQUE!' : '';
+                    if (state.modo === 'ia') {
+                        el.textContent = state.gameOver ? 'Partida finalizada.' : `Turno de ${turnLabel}${checkLabel}`;
+                    } else {
+                        const wName = (state.roomData && state.roomData.blancas && state.roomData.blancas.nombre) || 'Esperando blancas';
+                        const bName = (state.roomData && state.roomData.negras && state.roomData.negras.nombre) || 'Esperando negras';
+                        el.textContent = `Sala ${state.roomCode || '-'} • ♔ ${wName} vs ♚ ${bName} • Turno: ${turnLabel}${checkLabel}`;
                     }
                 }
 
-                function recordMoveEntry(prevPos, nextPos, mv) {
-                    const color = prevPos.turn;
-                    const pName = PIECE_NAMES[(nextPos.pieceMoved || 'wP')[1]] || 'Pieza';
-                    const fromAlg = coordToAlg(mv.from.r, mv.from.c);
-                    const toAlg = coordToAlg(mv.to.r, mv.to.c);
-                    const capTxt = nextPos.capturedPiece ? ` x${PIECE_NAMES[nextPos.capturedPiece[1]] || ''}` : '';
-                    const promoTxt = mv.promo ? `=${PIECE_NAMES[mv.promo] || mv.promo}` : '';
-                    const enemy = color === 'w' ? 'b' : 'w';
-                    const checkTxt = isInCheck(nextPos.board, enemy) ? '+' : '';
+                function checkGameEnd(pos) {
+                    const legal = getLegalMoves(pos, pos.turn);
+                    if (legal.length === 0) {
+                        if (isInCheck(pos.board, pos.turn)) {
+                            return { ended: true, winner: pos.turn === 'w' ? 'b' : 'w', reason: 'Jaque mate' };
+                        }
+                        return { ended: true, winner: 'd', reason: 'Tablas por ahogado' };
+                    }
+                    return { ended: false };
+                }
+
+                function buildMoveRecord(prevPos, nextPos, mv, plyNum) {
+                    const piece = (prevPos.board[mv.from.r][mv.from.c]) || 'wP';
+                    const color = piece[0];
+                    const pName = PIECE_NAMES[piece[1]] || piece[1];
+                    const fromStr = coordToAlg(mv.from.r, mv.from.c);
+                    const toStr = coordToAlg(mv.to.r, mv.to.c);
+                    const capMark = nextPos.capturedPiece ? 'x' : '-';
+                    const promoMark = mv.promo ? `=${PIECE_NAMES[mv.promo] || mv.promo}` : '';
                     const evalInfo = evaluateMoveQuality(prevPos, nextPos, mv, color);
 
-                    state.movesLog.push({
-                        ply: state.movesLog.length + 1,
+                    return {
+                        ply: plyNum,
                         color,
-                        piece: nextPos.pieceMoved,
+                        piece,
                         from: mv.from,
                         to: mv.to,
-                        notation: `${pName} ${fromAlg}→${toAlg}${capTxt}${promoTxt}${checkTxt}`,
+                        notation: `${pName} ${fromStr}${capMark}${toStr}${promoMark}`,
                         rating: evalInfo.rating,
                         ratingClass: evalInfo.cssClass,
                         reason: evalInfo.reason,
                         boardAfter: serializeBoardForCloud(nextPos.board)
+                    };
+                }
+
+                function finishMatchRecord(matchId, modo, blancas, negras, resultado, motivo, movesList) {
+                    const ganadorTexto = getWinnerLabel(resultado, blancas.nombre, negras.nombre, motivo);
+                    guardarPartidaEnHistorial(matchId, {
+                        modo,
+                        blancas,
+                        negras,
+                        resultado,
+                        ganadorTexto,
+                        motivo,
+                        fecha: new Date().toISOString(),
+                        moves: movesList || state.movesLog
                     });
                 }
 
-                function executeMove(mv) {
-                    const prevPos = {
-                        board: normalizeBoardFromCloud(state.board),
-                        turn: state.turn,
-                        castling: state.castling,
-                        enPassant: state.enPassant
-                    };
-                    const nextPos = applyMoveToPos(prevPos, mv);
-                    recordMoveEntry(prevPos, nextPos, mv);
-
-                    state.board = nextPos.board;
-                    state.turn = nextPos.turn;
-                    state.castling = nextPos.castling;
-                    state.enPassant = nextPos.enPassant;
-                    state.lastMove = nextPos.lastMove;
-                    state.selected = null;
-                    state.legalMoves = [];
-
-                    const st = checkGameStatus();
-                    state.gameOver = st.over;
-
-                    if (state.modo === 'online' && state.roomCode) {
-                        db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
-                            board: serializeBoardForCloud(state.board),
-                            turn: state.turn,
-                            castling: state.castling,
-                            enPassant: state.enPassant,
-                            lastMove: state.lastMove,
-                            gameOver: state.gameOver,
-                            resultado: st.winner || null,
-                            movesLog: state.movesLog,
-                            estado: st.over ? 'finalizada' : ((state.roomData && state.roomData.estado) || 'activa')
-                        });
-                    }
-
-                    renderBoard();
-                    if (!state.gameOver && state.modo === 'ia' && state.turn === 'b') {
-                        setTimeout(runAiTurn, 240);
-                    }
-                }
-
-                function runAiTurn() {
-                    if (state.gameOver || state.modo !== 'ia' || state.turn !== 'b') return;
-                    const aiMv = chooseAiMove();
-                    if (aiMv) executeMove(aiMv);
-                }
-
-                function handleSquareClick(r, c) {
-                    if (state.replayMatch) {
-                        cerrarReplay();
-                    }
+                function onSquareClick(r, c) {
+                    if (state.replayMatch) return;
                     if (state.gameOver) return;
-                    if (state.modo === 'online') {
-                        if (!state.roomCode || !state.roomData) return;
-                        if (state.roomData.estado === 'finalizada') {
-                            alert('Esta sala ya fue finalizada.');
-                            return;
-                        }
-                        if (state.turn !== state.myColor) return;
-                    } else if (state.turn !== 'w') {
+                    if (state.modo === 'online' && state.roomData && state.roomData.estado === 'finalizada') {
+                        alert(`La sala ${state.roomCode} ya fue finalizada.`);
                         return;
                     }
+                    if (state.modo === 'ia' && state.turn !== 'w') return;
+                    if (state.modo === 'online') {
+                        if (!state.roomCode || !state.roomData || state.roomData.estado !== 'activa') return;
+                        if (state.turn !== state.myColor) return;
+                    }
 
-                    const clickedPiece = state.board[r][c];
-                    const allowedColor = state.modo === 'online' ? state.myColor : 'w';
+                    const normBoard = normalizeBoardFromCloud(state.board);
+                    const clickedPiece = normBoard[r][c];
+                    const pos = { board: normBoard, turn: state.turn, castling: state.castling, enPassant: state.enPassant };
 
                     if (state.selected) {
                         const chosen = state.legalMoves.find(m => m.to.r === r && m.to.c === c);
-                        if (chosen) { executeMove(chosen); return; }
+                        if (chosen) {
+                            const nextPos = applyMoveToPos(pos, chosen);
+                            const plyNum = state.movesLog.length + 1;
+                            const moveRec = buildMoveRecord(pos, nextPos, chosen, plyNum);
+                            const updatedMoves = [...state.movesLog, moveRec];
+
+                            state.board = nextPos.board;
+                            state.turn = nextPos.turn;
+                            state.castling = nextPos.castling;
+                            state.enPassant = nextPos.enPassant;
+                            state.lastMove = nextPos.lastMove;
+                            state.movesLog = updatedMoves;
+                            state.selected = null;
+                            state.legalMoves = [];
+
+                            const endInfo = checkGameEnd(nextPos);
+                            const jug = getJugadorSesion();
+
+                            if (state.modo === 'online') {
+                                const updates = {
+                                    board: serializeBoardForCloud(nextPos.board),
+                                    turn: nextPos.turn,
+                                    castling: nextPos.castling,
+                                    enPassant: nextPos.enPassant,
+                                    lastMove: nextPos.lastMove,
+                                    moves: updatedMoves
+                                };
+                                if (endInfo.ended) {
+                                    updates.estado = 'finalizada';
+                                    updates.resultado = endInfo.winner;
+                                    updates.motivo = endInfo.reason;
+                                    updates.cerradaPor = jug.nombre;
+                                    state.gameOver = true;
+                                    const wP = state.roomData.blancas || { id: 'w_unk', nombre: 'Blancas' };
+                                    const bP = state.roomData.negras || { id: 'b_unk', nombre: 'Negras' };
+                                    applyMatchElo(`${state.roomCode}_${wP.id}_${bP.id}`, wP, bP, endInfo.winner);
+                                    finishMatchRecord(
+                                        `sala_${state.roomCode}_${Date.now()}`,
+                                        'online', wP, bP, endInfo.winner, endInfo.reason, updatedMoves
+                                    );
+                                }
+                                db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update(updates);
+                                renderBoard();
+                                updateStatusText(endInfo.ended ? `${endInfo.reason}. Ganador: ${endInfo.winner === 'w' ? 'Blancas' : (endInfo.winner === 'b' ? 'Negras' : 'Tablas')}.` : null);
+                                return;
+                            }
+
+                            renderBoard();
+                            if (endInfo.ended) {
+                                state.gameOver = true;
+                                const aiBot = { id: 'bot_ia', nombre: `IA Nivel ${document.getElementById('ajNivelIa').value || '2'}` };
+                                applyMatchElo(`ia_${jug.id}_${Date.now()}`, jug, aiBot, endInfo.winner);
+                                finishMatchRecord(
+                                    `ia_${jug.id}_${Date.now()}`,
+                                    'ia', jug, aiBot, endInfo.winner, endInfo.reason, updatedMoves
+                                );
+                                updateStatusText(`${endInfo.reason}.`);
+                                return;
+                            }
+
+                            updateStatusText('Turno de Negras (IA pensando)...');
+                            setTimeout(() => {
+                                if (state.modo !== 'ia' || state.gameOver || state.turn !== 'b') return;
+                                const aiPos = { board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant };
+                                const aiMv = chooseAiMove();
+                                if (!aiMv) return;
+                                const afterAi = applyMoveToPos(aiPos, aiMv);
+                                const aiPly = state.movesLog.length + 1;
+                                const aiMoveRec = buildMoveRecord(aiPos, afterAi, aiMv, aiPly);
+                                const movesAfterAi = [...state.movesLog, aiMoveRec];
+
+                                state.board = afterAi.board;
+                                state.turn = afterAi.turn;
+                                state.castling = afterAi.castling;
+                                state.enPassant = afterAi.enPassant;
+                                state.lastMove = afterAi.lastMove;
+                                state.movesLog = movesAfterAi;
+                                renderBoard();
+
+                                const aiEnd = checkGameEnd(afterAi);
+                                if (aiEnd.ended) {
+                                    state.gameOver = true;
+                                    const aiBot = { id: 'bot_ia', nombre: `IA Nivel ${document.getElementById('ajNivelIa').value || '2'}` };
+                                    applyMatchElo(`ia_${jug.id}_${Date.now()}`, jug, aiBot, aiEnd.winner);
+                                    finishMatchRecord(
+                                        `ia_${jug.id}_${Date.now()}`,
+                                        'ia', jug, aiBot, aiEnd.winner, aiEnd.reason, movesAfterAi
+                                    );
+                                    updateStatusText(`${aiEnd.reason}.`);
+                                } else {
+                                    updateStatusText();
+                                }
+                            }, 220);
+                            return;
+                        }
                     }
 
-                    if (clickedPiece && clickedPiece[0] === allowedColor) {
+                    if (clickedPiece && clickedPiece[0] === state.turn) {
                         state.selected = { r, c };
-                        state.legalMoves = getLegalMoves({ board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant }, allowedColor)
-                            .filter(m => m.from.r === r && m.from.c === c);
+                        state.legalMoves = getLegalMoves(pos, state.turn).filter(m => m.from.r === r && m.from.c === c);
                     } else {
                         state.selected = null;
                         state.legalMoves = [];
@@ -4933,71 +5108,268 @@
                     renderBoard();
                 }
 
-                function resetLocalPosition() {
+                function setModo(modo) {
+                    state.replayMatch = null;
+                    state.replayIndex = -1;
+                    document.getElementById('ajReplayBox').style.display = 'none';
+
+                    state.modo = modo;
+                    document.getElementById('ajBtnModoIa').className = modo === 'ia' ? 'aj-btn ok' : 'aj-btn sec';
+                    document.getElementById('ajBtnModoOnline').className = modo === 'online' ? 'aj-btn ok' : 'aj-btn sec';
+                    document.getElementById('ajPanelIa').style.display = modo === 'ia' ? 'block' : 'none';
+                    document.getElementById('ajPanelOnline').style.display = modo === 'online' ? 'block' : 'none';
+
+                    if (modo === 'ia') {
+                        nuevaPartidaIa();
+                    } else {
+                        renderBoard();
+                        updateStatusText('Multijugador: creá una sala o ingresá un código.');
+                    }
+                }
+
+                function nuevaPartidaIa() {
+                    state.replayMatch = null;
+                    state.replayIndex = -1;
+                    document.getElementById('ajReplayBox').style.display = 'none';
+
                     const init = initialPosition();
                     state.board = init.board;
                     state.turn = init.turn;
                     state.castling = init.castling;
                     state.enPassant = init.enPassant;
-                    state.lastMove = init.lastMove;
+                    state.lastMove = null;
                     state.selected = null;
                     state.legalMoves = [];
                     state.gameOver = false;
                     state.movesLog = [];
-                    state.eloAppliedForRoom = null;
                     state.savedMatchForRoom = null;
-                    state.replayMatch = null;
-                    state.replayIndex = -1;
-                    const replayBox = document.getElementById('ajReplayBox');
-                    if (replayBox) replayBox.style.display = 'none';
+                    renderBoard();
+                    updateStatusText();
                 }
 
-                function listenRoom(code) {
+                function attachRoomListener(code) {
                     if (state.roomRef) state.roomRef.off();
                     state.roomCode = code;
                     state.eloAppliedForRoom = null;
                     state.savedMatchForRoom = null;
                     state.roomRef = db.ref(`${AJ_ROOT_PATH}/salas/${code}`);
+
                     state.roomRef.on('value', (snap) => {
-                        const data = snap.val();
-                        if (!data) return;
-                        state.roomData = data;
-                        state.board = normalizeBoardFromCloud(data.board);
-                        state.turn = data.turn || 'w';
-                        state.castling = data.castling || { wK: true, wQ: true, bK: true, bQ: true };
-                        state.enPassant = data.enPassant || null;
-                        state.lastMove = data.lastMove || null;
-                        state.gameOver = !!data.gameOver || data.estado === 'finalizada';
-                        state.movesLog = Array.isArray(data.movesLog) ? data.movesLog : (data.movesLog ? Object.values(data.movesLog) : []);
+                        const room = snap.val();
+                        if (!room) return;
+                        state.roomData = room;
+                        const jug = getJugadorSesion();
+
+                        if (room.blancas && room.blancas.id === jug.id) state.myColor = 'w';
+                        else if (room.negras && room.negras.id === jug.id) state.myColor = 'b';
+
+                        state.board = normalizeBoardFromCloud(room.board || initialPosition().board);
+                        state.turn = room.turn || 'w';
+                        state.castling = room.castling || initialPosition().castling;
+                        state.enPassant = room.enPassant || null;
+                        state.lastMove = room.lastMove || null;
+                        state.movesLog = Array.isArray(room.moves) ? room.moves : [];
                         state.selected = null;
                         state.legalMoves = [];
+                        state.gameOver = room.estado === 'finalizada';
 
-                        const jug = getJugadorSesion();
-                        if (data.blancas && data.blancas.id === jug.id) state.myColor = 'w';
-                        else if (data.negras && data.negras.id === jug.id) state.myColor = 'b';
+                        const wName = (room.blancas && room.blancas.nombre) || 'Esperando...';
+                        const bName = (room.negras && room.negras.nombre) || 'Esperando...';
+                        document.getElementById('ajSalaInfo').textContent = `Sala ${code} (${room.estado || 'esperando'}) • ♔ ${wName} vs ♚ ${bName}`;
 
-                        const wName = (data.blancas && data.blancas.nombre) || 'Esperando...';
-                        const bName = (data.negras && data.negras.nombre) || 'Esperando...';
-                        const estadoLabel = data.estado === 'finalizada' ? '🔒 FINALIZADA' : '🟢 ACTIVA';
-                        document.getElementById('ajSalaInfo').innerHTML =
-                            `Sala <strong>${code}</strong> (${estadoLabel}) &bull; ♔ ${wName} vs ♚ ${bName}`;
-
-                        if (data.estado === 'finalizada') {
-                            const matchId = `${code}_${data.creadaEn || 'match'}`;
-                            guardarPartidaEnHistorial(matchId, {
-                                modo: 'online',
-                                blancas: data.blancas || { nombre: wName },
-                                negras: data.negras || { nombre: bName },
-                                resultado: data.resultado || 'c',
-                                ganadorTexto: data.ganadorTexto || getWinnerLabel(data.resultado || 'c', wName, bName, data.motivo || 'Sala finalizada'),
-                                motivo: data.motivo || 'Sala finalizada',
-                                fecha: data.fechaFin || new Date().toISOString(),
-                                moves: state.movesLog
-                            });
+                        if (room.estado === 'finalizada' && room.resultado) {
+                            const wP = room.blancas || { id: 'w_unk', nombre: wName };
+                            const bP = room.negras || { id: 'b_unk', nombre: bName };
+                            applyMatchElo(`${code}_${wP.id}_${bP.id}`, wP, bP, room.resultado);
+                            finishMatchRecord(
+                                `sala_${code}_${room.finalizadaAt || 'fin'}`,
+                                'online', wP, bP, room.resultado, room.motivo || 'Sala finalizada', state.movesLog
+                            );
                         }
 
-                        renderBoard();
+                        if (!state.replayMatch) {
+                            renderBoard();
+                            updateStatusText();
+                        }
                     });
+                }
+
+                function crearSala() {
+                    const jug = getJugadorSesion();
+                    const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
+                    const init = initialPosition();
+                    const roomPayload = {
+                        codigo: code,
+                        estado: 'esperando',
+                        blancas: { id: jug.id, nombre: jug.nombre },
+                        negras: null,
+                        board: serializeBoardForCloud(init.board),
+                        turn: 'w',
+                        castling: init.castling,
+                        enPassant: null,
+                        lastMove: null,
+                        moves: [],
+                        creadaEn: new Date().toISOString()
+                    };
+                    state.myColor = 'w';
+                    document.getElementById('ajCodigoSalaInput').value = code;
+                    db.ref(`${AJ_ROOT_PATH}/salas/${code}`).set(roomPayload).then(() => {
+                        attachRoomListener(code);
+                    });
+                }
+
+                function unirseSala() {
+                    const code = (document.getElementById('ajCodigoSalaInput').value || '').trim().toUpperCase();
+                    if (!code) { alert('Ingresá un código de sala.'); return; }
+                    const jug = getJugadorSesion();
+                    const ref = db.ref(`${AJ_ROOT_PATH}/salas/${code}`);
+                    ref.once('value', (snap) => {
+                        const room = snap.val();
+                        if (!room) { alert('La sala no existe.'); return; }
+                        if (room.estado === 'finalizada') {
+                            alert('Esta sala ya fue finalizada.');
+                            attachRoomListener(code);
+                            return;
+                        }
+                        if (room.blancas && room.blancas.id === jug.id) {
+                            state.myColor = 'w';
+                        } else if (!room.negras || room.negras.id === jug.id) {
+                            state.myColor = 'b';
+                            ref.update({ negras: { id: jug.id, nombre: jug.nombre }, estado: 'activa' });
+                        } else {
+                            alert('La sala ya tiene 2 jugadores.');
+                            return;
+                        }
+                        attachRoomListener(code);
+                    });
+                }
+
+                function finalizarSala() {
+                    if (state.modo !== 'online' || !state.roomCode) return;
+                    if (!confirm(`¿Seguro que querés finalizar la sala ${state.roomCode}? Ya no se podrán hacer más movimientos.`)) return;
+
+                    const jug = getJugadorSesion();
+                    const room = state.roomData || {};
+                    const wP = room.blancas || { id: 'w_unk', nombre: 'Blancas' };
+                    const bP = room.negras || { id: 'b_unk', nombre: 'Negras' };
+                    const finTs = new Date().toISOString();
+
+                    db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
+                        estado: 'finalizada',
+                        resultado: 'c',
+                        motivo: `Sala finalizada por ${jug.nombre}`,
+                        cerradaPor: jug.nombre,
+                        finalizadaAt: finTs
+                    });
+
+                    state.gameOver = true;
+                    finishMatchRecord(
+                        `sala_${state.roomCode}_${finTs}`,
+                        'online', wP, bP, 'c', `Sala finalizada por ${jug.nombre}`, state.movesLog
+                    );
+                    renderBoard();
+                    updateStatusText(`🔒 Sala ${state.roomCode} finalizada por ${jug.nombre}.`);
+                }
+
+                function reiniciarTablero() {
+                    if (state.modo === 'online' && state.roomCode) {
+                        if (state.roomData && state.roomData.estado === 'finalizada') {
+                            alert('Esta sala ya fue finalizada. Creá una sala nueva para jugar.');
+                            return;
+                        }
+                        const init = initialPosition();
+                        db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
+                            board: serializeBoardForCloud(init.board),
+                            turn: 'w',
+                            castling: init.castling,
+                            enPassant: null,
+                            lastMove: null,
+                            moves: [],
+                            estado: 'activa',
+                            resultado: null,
+                            motivo: null
+                        });
+                        return;
+                    }
+                    nuevaPartidaIa();
+                }
+
+                function rendirse() {
+                    if (state.gameOver) return;
+                    const jug = getJugadorSesion();
+                    if (state.modo === 'online' && state.roomCode && state.roomData) {
+                        if (state.roomData.estado === 'finalizada') {
+                            alert('Esta sala ya fue finalizada.');
+                            return;
+                        }
+                        const winner = state.myColor === 'w' ? 'b' : 'w';
+                        const wP = state.roomData.blancas || { id: 'w_unk', nombre: 'Blancas' };
+                        const bP = state.roomData.negras || { id: 'b_unk', nombre: 'Negras' };
+                        const finTs = new Date().toISOString();
+
+                        db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
+                            estado: 'finalizada',
+                            resultado: winner,
+                            motivo: `Rendición de ${jug.nombre}`,
+                            cerradaPor: jug.nombre,
+                            finalizadaAt: finTs
+                        });
+                        state.gameOver = true;
+                        applyMatchElo(`${state.roomCode}_${wP.id}_${bP.id}`, wP, bP, winner);
+                        finishMatchRecord(
+                            `sala_${state.roomCode}_${finTs}`,
+                            'online', wP, bP, winner, `Rendición de ${jug.nombre}`, state.movesLog
+                        );
+                        updateStatusText(`Te rendiste. Ganaron ${winner === 'w' ? 'Blancas' : 'Negras'}.`);
+                        return;
+                    }
+
+                    state.gameOver = true;
+                    const aiBot = { id: 'bot_ia', nombre: `IA Nivel ${document.getElementById('ajNivelIa').value || '2'}` };
+                    applyMatchElo(`ia_${jug.id}_${Date.now()}`, jug, aiBot, 'b');
+                    finishMatchRecord(
+                        `ia_${jug.id}_${Date.now()}`,
+                        'ia', jug, aiBot, 'b', `Rendición de ${jug.nombre}`, state.movesLog
+                    );
+                    updateStatusText('Te rendiste. Ganaron las Negras (IA).');
+                }
+
+                function abrirReplay(matchId) {
+                    const match = state.partidas && state.partidas[matchId];
+                    if (!match) return;
+                    state.replayMatch = match;
+                    state.replayIndex = -1;
+                    renderReplayView();
+                    document.getElementById('ajReplayBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                function pasoReplay(delta) {
+                    if (!state.replayMatch) return;
+                    const moves = Array.isArray(state.replayMatch.moves) ? state.replayMatch.moves : [];
+                    state.replayIndex = Math.max(-1, Math.min(moves.length - 1, state.replayIndex + delta));
+                    renderReplayView();
+                }
+
+                function irAJugadaReplay(idx) {
+                    if (!state.replayMatch) return;
+                    state.replayIndex = idx;
+                    renderReplayView();
+                }
+
+                function cerrarReplay() {
+                    state.replayMatch = null;
+                    state.replayIndex = -1;
+                    document.getElementById('ajReplayBox').style.display = 'none';
+                    if (state.modo === 'online' && state.roomData) {
+                        state.board = normalizeBoardFromCloud(state.roomData.board || initialPosition().board);
+                        state.lastMove = state.roomData.lastMove || null;
+                    } else {
+                        const lastMv = state.movesLog.length ? state.movesLog[state.movesLog.length - 1] : null;
+                        state.board = lastMv && lastMv.boardAfter ? normalizeBoardFromCloud(lastMv.boardAfter) : initialPosition().board;
+                        state.lastMove = lastMv && lastMv.from && lastMv.to ? { from: lastMv.from, to: lastMv.to } : null;
+                    }
+                    renderBoard(false);
+                    updateStatusText();
                 }
 
                 db.ref(`${AJ_ROOT_PATH}/ranking`).on('value', (snap) => {
@@ -5011,217 +5383,34 @@
                     renderHistorial();
                 });
 
+                nuevaPartidaIa();
+                syncPlayerProfileToCloud();
+                renderRanking();
+                renderHistorial();
+
                 window.AjedrezPuesto2 = {
-                    onOpen() {
+                    onOpen: () => {
                         syncPlayerProfileToCloud();
                         renderRanking();
                         renderHistorial();
-                        if (!state.board) resetLocalPosition();
-                        renderBoard();
-                    },
-                    setModo(modo) {
-                        state.modo = modo;
-                        document.getElementById('ajBtnModoIa').className = modo === 'ia' ? 'aj-btn ok' : 'aj-btn sec';
-                        document.getElementById('ajBtnModoOnline').className = modo === 'online' ? 'aj-btn ok' : 'aj-btn sec';
-                        document.getElementById('ajPanelIa').style.display = modo === 'ia' ? 'block' : 'none';
-                        document.getElementById('ajPanelOnline').style.display = modo === 'online' ? 'block' : 'none';
-                        if (modo === 'ia') {
-                            if (state.roomRef) state.roomRef.off();
-                            state.roomCode = null;
-                            state.roomData = null;
-                            state.myColor = 'w';
-                            resetLocalPosition();
-                        }
-                        renderBoard();
-                    },
-                    nuevaPartidaIa() {
-                        state.modo = 'ia';
-                        resetLocalPosition();
-                        renderBoard();
-                    },
-                    crearSala() {
-                        const jug = getJugadorSesion();
-                        const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
-                        const init = initialPosition();
-                        state.myColor = 'w';
-                        resetLocalPosition();
-                        db.ref(`${AJ_ROOT_PATH}/salas/${code}`).set({
-                            creadaEn: Date.now(),
-                            estado: 'esperando',
-                            blancas: { id: jug.id, nombre: jug.nombre },
-                            negras: null,
-                            board: serializeBoardForCloud(init.board),
-                            turn: 'w',
-                            castling: init.castling,
-                            enPassant: null,
-                            lastMove: null,
-                            gameOver: false,
-                            resultado: null,
-                            movesLog: []
-                        });
-                        document.getElementById('ajCodigoSalaInput').value = code;
-                        listenRoom(code);
-                    },
-                    unirseSala() {
-                        const code = (document.getElementById('ajCodigoSalaInput').value || '').trim().toUpperCase();
-                        if (!code) { alert('Ingresá un código de sala.'); return; }
-                        const jug = getJugadorSesion();
-                        db.ref(`${AJ_ROOT_PATH}/salas/${code}`).once('value').then((snap) => {
-                            const data = snap.val();
-                            if (!data) { alert('La sala no existe.'); return; }
-                            if (data.estado === 'finalizada') {
-                                alert('Esta sala ya fue finalizada.');
-                                listenRoom(code);
-                                return;
-                            }
-                            if (data.blancas && data.blancas.id === jug.id) {
-                                state.myColor = 'w';
-                            } else if (!data.negras || data.negras.id === jug.id) {
-                                state.myColor = 'b';
-                                db.ref(`${AJ_ROOT_PATH}/salas/${code}`).update({
-                                    negras: { id: jug.id, nombre: jug.nombre },
-                                    estado: 'activa'
-                                });
-                            } else {
-                                state.myColor = 'w';
-                            }
-                            listenRoom(code);
-                        });
-                    },
-                    finalizarSala() {
-                        if (state.modo !== 'online' || !state.roomCode) return;
-                        if (!confirm(`¿Finalizar y cerrar la sala ${state.roomCode}? Nadie podrá seguir jugando en esta sala.`)) return;
-
-                        const jug = getJugadorSesion();
-                        const wName = (state.roomData && state.roomData.blancas && state.roomData.blancas.nombre) || 'Blancas';
-                        const bName = (state.roomData && state.roomData.negras && state.roomData.negras.nombre) || 'Negras';
-                        const motivo = `Finalizada por ${jug.nombre}`;
-                        const fechaFin = new Date().toISOString();
-
-                        state.gameOver = true;
-                        db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
-                            estado: 'finalizada',
-                            gameOver: true,
-                            resultado: 'c',
-                            motivo,
-                            ganadorTexto: 'Sala finalizada sin ganador',
-                            cerradaPor: jug.nombre,
-                            fechaFin,
-                            movesLog: state.movesLog
-                        });
-
-                        guardarPartidaEnHistorial(`${state.roomCode}_${(state.roomData && state.roomData.creadaEn) || 'match'}`, {
-                            modo: 'online',
-                            blancas: (state.roomData && state.roomData.blancas) || { nombre: wName },
-                            negras: (state.roomData && state.roomData.negras) || { nombre: bName },
-                            resultado: 'c',
-                            ganadorTexto: 'Sala finalizada sin ganador',
-                            motivo,
-                            fecha: fechaFin,
-                            moves: state.movesLog
-                        });
-
-                        renderBoard();
-                    },
-                    reiniciarTablero() {
-                        if (state.modo === 'online' && state.roomCode) {
-                            if (state.roomData && state.roomData.estado === 'finalizada') {
-                                alert('Esta sala ya está finalizada. Creá una nueva sala para jugar.');
-                                return;
-                            }
-                            const init = initialPosition();
-                            resetLocalPosition();
-                            db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
-                                board: serializeBoardForCloud(init.board),
-                                turn: 'w',
-                                castling: init.castling,
-                                enPassant: null,
-                                lastMove: null,
-                                gameOver: false,
-                                resultado: null,
-                                movesLog: []
-                            });
+                        if (state.replayMatch) {
+                            renderReplayView();
                         } else {
-                            resetLocalPosition();
+                            renderBoard(false);
+                            updateStatusText();
                         }
-                        renderBoard();
                     },
-                    rendirse() {
-                        if (state.gameOver) return;
-                        const jug = getJugadorSesion();
-                        if (state.modo === 'online' && state.roomCode && state.roomData && state.roomData.blancas && state.roomData.negras) {
-                            const winner = state.myColor === 'w' ? 'b' : 'w';
-                            const wName = state.roomData.blancas.nombre || 'Blancas';
-                            const bName = state.roomData.negras.nombre || 'Negras';
-                            const motivo = `Rendición de ${jug.nombre}`;
-                            state.gameOver = true;
-
-                            db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
-                                gameOver: true,
-                                estado: 'finalizada',
-                                resultado: winner,
-                                motivo
-                            });
-                            applyMatchElo(state.roomCode, state.roomData.blancas, state.roomData.negras, winner);
-                            guardarPartidaEnHistorial(`${state.roomCode}_${state.roomData.creadaEn || 'match'}`, {
-                                modo: 'online',
-                                blancas: state.roomData.blancas,
-                                negras: state.roomData.negras,
-                                resultado: winner,
-                                ganadorTexto: getWinnerLabel(winner, wName, bName, motivo),
-                                motivo,
-                                fecha: new Date().toISOString(),
-                                moves: state.movesLog
-                            });
-                        } else {
-                            state.gameOver = true;
-                            guardarPartidaEnHistorial(`ia_${Date.now()}`, {
-                                modo: 'ia',
-                                blancas: { id: jug.id, nombre: jug.nombre },
-                                negras: { id: 'ia_bot', nombre: 'IA Puesto 2' },
-                                resultado: 'b',
-                                ganadorTexto: 'Negras (IA Puesto 2)',
-                                motivo: `Rendición de ${jug.nombre}`,
-                                fecha: new Date().toISOString(),
-                                moves: state.movesLog
-                            });
-                        }
-                        renderBoard();
-                    },
-                    abrirReplay(matchId) {
-                        const match = state.partidas && state.partidas[matchId];
-                        if (!match) return;
-                        state.replayMatch = match;
-                        const total = Array.isArray(match.moves) ? match.moves.length : 0;
-                        state.replayIndex = total - 1;
-                        renderReplayView();
-                    },
-                    pasoReplay(delta) {
-                        if (!state.replayMatch) return;
-                        const total = Array.isArray(state.replayMatch.moves) ? state.replayMatch.moves.length : 0;
-                        state.replayIndex = Math.max(-1, Math.min(total - 1, state.replayIndex + delta));
-                        renderReplayView();
-                    },
-                    irAJugadaReplay(idx) {
-                        if (!state.replayMatch) return;
-                        state.replayIndex = idx;
-                        renderReplayView();
-                    },
-                    cerrarReplay() {
-                        state.replayMatch = null;
-                        state.replayIndex = -1;
-                        const box = document.getElementById('ajReplayBox');
-                        if (box) box.style.display = 'none';
-                        if (state.modo === 'online' && state.roomData) {
-                            state.board = normalizeBoardFromCloud(state.roomData.board);
-                            state.lastMove = state.roomData.lastMove || null;
-                        } else {
-                            const lastMv = state.movesLog[state.movesLog.length - 1];
-                            state.board = lastMv && lastMv.boardAfter ? normalizeBoardFromCloud(lastMv.boardAfter) : initialPosition().board;
-                            state.lastMove = lastMv && lastMv.from && lastMv.to ? { from: lastMv.from, to: lastMv.to } : null;
-                        }
-                        renderBoard();
-                    }
+                    setModo,
+                    nuevaPartidaIa,
+                    crearSala,
+                    unirseSala,
+                    finalizarSala,
+                    reiniciarTablero,
+                    rendirse,
+                    abrirReplay,
+                    pasoReplay,
+                    irAJugadaReplay,
+                    cerrarReplay
                 };
             } catch (e) {}
         })();
